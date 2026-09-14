@@ -15,16 +15,16 @@ import java.sql.Statement;
 public class Main {
 
     public static void main(String[] args) {
-        int port = Integer.parseInt(env("PORT", "8080"));
+        int port = Integer.parseInt(Env.get("PORT", "8080"));
 
         // Variable names match docker-compose.yml on purpose: 
         // one .env file will drive both the container and the app
         DataSource db = Db.connect(
-                env("POSTGRES_HOST", "localhost"),
-                env("POSTGRES_PORT", "5432"),
-                env("POSTGRES_DB", "pantryscan"),
-                env("POSTGRES_USER", "pantryscan"),
-                env("POSTGRES_PASSWORD", "pantryscan"));
+                Env.get("POSTGRES_HOST", "localhost"),
+                Env.get("POSTGRES_PORT", "5432"),
+                Env.get("POSTGRES_DB", "pantryscan"),
+                Env.get("POSTGRES_USER", "pantryscan"),
+                Env.get("POSTGRES_PASSWORD", "pantryscan"));
         Db.migrate(db);
 
         // Javalin 7: every route must be declared inside this config block,
@@ -52,12 +52,6 @@ public class Main {
         });
 
         app.start(port); // binds the port and blocks here until Ctrl-C
-    }
-
-    /** Read an environment variable, or the fallback when it isn't set. */
-    static String env(String name, String fallback) {
-        String value = System.getenv(name); // null when the variable is unset
-        return value == null ? fallback : value;
     }
 
     /**
