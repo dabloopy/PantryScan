@@ -32,7 +32,7 @@ public class Env {
      * Parse a .env file into a map. Missing file -> empty map, which makes the
      * file optional: a fresh clone runs on defaults with no setup.
      */
-    private static Map<String, String> loadDotenv(Path file) {
+    static Map<String, String> loadDotenv(Path file) {
         Map<String, String> values = new HashMap<>();
         if (!Files.exists(file)) {
             return values;
