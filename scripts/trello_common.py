@@ -9,9 +9,33 @@ a card belongs in.
 
 import os
 import sys
+import time
 import requests
 
 TRELLO_API = "https://api.trello.com/1"
+
+# Trello caps requests at 100/10s per token and 300/10s per API key. The
+# live sync (one event at a time) never gets close, but the backfill
+# script can burst past that on a repo with hundreds of issues/PRs, since
+# it makes 1-2 Trello calls per item back to back. Retry with backoff
+# instead of failing the whole run on a 429.
+MAX_RETRIES = 5
+
+
+def _request_with_retry(method, url, **kwargs):
+    for attempt in range(MAX_RETRIES):
+        resp = requests.request(method, url, timeout=30, **kwargs)
+        if resp.status_code != 429:
+            resp.raise_for_status()
+            return resp
+        retry_after = resp.headers.get("Retry-After")
+        wait = float(retry_after) if retry_after else (2 ** attempt)
+        print(f"Trello rate limit hit, retrying in {wait:.1f}s (attempt {attempt + 1}/{MAX_RETRIES})")
+        time.sleep(wait)
+    # One last attempt, let it raise if it still fails.
+    resp = requests.request(method, url, timeout=30, **kwargs)
+    resp.raise_for_status()
+    return resp
 
 # Label that marks an issue as actively being worked on. Change this (or
 # create the label in your repo) to match your workflow.
@@ -54,7 +78,8 @@ def find_card(board_id, marker):
     """Search the whole board for a card containing this marker in its
     description. Returns the card dict (with id, idList, name, desc) or
     None."""
-    resp = requests.get(
+    resp = _request_with_retry(
+        "GET",
         f"{TRELLO_API}/search",
         params={
             **trello_auth_params(),
@@ -64,30 +89,26 @@ def find_card(board_id, marker):
             "card_fields": "id,idList,name,desc,closed",
             "cards_limit": 1,
         },
-        timeout=30,
     )
-    resp.raise_for_status()
     cards = resp.json().get("cards", [])
     return cards[0] if cards else None
 
 
 def create_card(list_id, name, desc):
-    resp = requests.post(
+    resp = _request_with_retry(
+        "POST",
         f"{TRELLO_API}/cards",
         params={**trello_auth_params(), "idList": list_id, "name": name, "desc": desc},
-        timeout=30,
     )
-    resp.raise_for_status()
     return resp.json()
 
 
 def update_card(card_id, **fields):
-    resp = requests.put(
+    resp = _request_with_retry(
+        "PUT",
         f"{TRELLO_API}/cards/{card_id}",
         params={**trello_auth_params(), **fields},
-        timeout=30,
     )
-    resp.raise_for_status()
     return resp.json()
 
 
