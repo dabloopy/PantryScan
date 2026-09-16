@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 *.key
+# Cowork file deliveries — never part of the project
+Claude outputs/
 
 # Maven build output
 target/
