@@ -4,91 +4,100 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- The parent POM is what makes this a Spring Boot project. It pins
+         compatible versions for every dependency below, so none of them
+         need a <version> tag. 3.5.16 is the latest 3.x as of Sep 2026. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
     <groupId>com.pantryscan</groupId>
     <artifactId>pantryscan</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
+    <name>PantryScan</name>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
-        <javalin.version>7.2.3</javalin.version>
-        <jackson.version>2.22.2</jackson.version>
-        <postgresql.version>42.7.13</postgresql.version>
-        <hikaricp.version>7.1.0</hikaricp.version>
-        <flyway.version>13.6.0</flyway.version>
-        <junit.version>6.1.3</junit.version>
-        <surefire.version>3.6.0</surefire.version>
-        <slf4j.version>2.0.17</slf4j.version>
+        <!-- Compile target. Any JDK >= 21 builds identical bytecode. -->
+        <java.version>21</java.version>
     </properties>
 
     <dependencies>
-        <!-- HTTP server and routing -->
+        <!-- Embedded Tomcat, @RestController, JSON via Jackson, and static
+             files served from src/main/resources/static/ -->
         <dependency>
-            <groupId>io.javalin</groupId>
-            <artifactId>javalin</artifactId>
-            <version>${javalin.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- JSON <-> Java objects (Javalin picks this up automatically) -->
+        <!-- Hibernate + HikariCP pool + Spring Data repositories.
+             @Entity classes map to tables; JpaRepository gives save/find. -->
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-
-        <!-- PostgreSQL JDBC driver: only needed at runtime, never imported in code -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>${postgresql.version}</version>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Connection pool -->
-        <dependency>
-            <groupId>com.zaxxer</groupId>
-            <artifactId>HikariCP</artifactId>
-            <version>${hikaricp.version}</version>
-        </dependency>
-
-        <!-- Schema migrations -->
+        <!-- Flyway runs src/main/resources/db/migration/V*.sql on startup.
+             Boot detects it on the classpath and wires it automatically. -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
-            <version>${flyway.version}</version>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
-            <version>${flyway.version}</version>
-            <scope>runtime</scope>
         </dependency>
 
-        <!-- Tests -->
+        <!-- @NotNull, @Size, etc. on request bodies and entities -->
         <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- /actuator/health — includes a DB check automatically -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Tests: JUnit 5, AssertJ, Mockito, @SpringBootTest -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        
-        <!-- Prints Javalin/Jetty/Flyway/Hikari logs to stderr. Without it they're silently dropped. -->
+
+        <!-- Throwaway Postgres in Docker for integration tests -->
         <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-simple</artifactId>
-            <version>${slf4j.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
-            <!-- Without a 3.x surefire, Maven silently runs zero JUnit 5 tests -->
+            <!-- Adds `mvn spring-boot:run` and packages a runnable fat jar -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>${surefire.version}</version>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
         </plugins>
     </build>
