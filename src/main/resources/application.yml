@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: pantryscan
+
+  # Load .env if it exists. Spring reads KEY=VALUE files as properties, so the
+  # same file Docker Compose reads now feeds the app. "optional:" means a
+  # missing file is fine — a fresh clone runs on the defaults below.
+  # Precedence is the same as our Env class had: real env vars beat .env,
+  # .env beats the ${VAR:default} fallbacks.
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:pantryscan}
+    username: ${POSTGRES_USER:pantryscan}
+    password: ${POSTGRES_PASSWORD:pantryscan}
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema. "validate" makes Hibernate check at startup
+      # that every @Entity matches its table and fail loudly if not — it never
+      # creates or alters tables. (The alternative, "update", silently mutates
+      # the schema and is how two teammates end up with different databases.)
+      ddl-auto: validate
+    # Don't hold a DB connection open for the whole HTTP request.
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only expose the health endpoint. Actuator has many others (env,
+        # beans, mappings) that leak internals; opt in per endpoint as needed.
+        include: health
+  endpoint:
+    health:
+      # Show the component breakdown (db: UP, diskSpace: UP) not just "UP".
+      show-details: always
