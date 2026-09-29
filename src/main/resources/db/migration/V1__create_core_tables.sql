@@ -18,7 +18,10 @@
 CREATE TABLE pantry_item (
     -- The domain object has no id of its own; the database assigns one and
     -- the repository hands it back to the caller on save.
-    id                 BIGSERIAL PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
+
+    --owner: every pantry read filters on this, therefor index after the table.
+    user_profile_id BIGINT NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
 
     name               TEXT NOT NULL,
 
@@ -46,6 +49,8 @@ CREATE TABLE pantry_item (
     unit               TEXT NOT NULL
 );
 
+CREATE INDEX pantry_item_user_profile_id_idx ON pantry_item (user_profile_id);
+
 -- ---------------------------------------------------------------------------
 -- user_profile: a person and the food rules they have declared.
 -- ---------------------------------------------------------------------------
@@ -72,10 +77,17 @@ CREATE TABLE recipe (
     id          BIGSERIAL PRIMARY KEY,
 
     name        TEXT NOT NULL,
+    --Origin for the recipe: (Spootacular, '716429' etc)
+    --UNIQUE so reimporting the same recipe updates the row instead of duplicating it
+    source TEXT NOT NULL ,
+
+    external_id TEXT NOT NULL ,
+
+    UNIQUE (source,external_id),
 
     -- Recipe's constructor requires at least one ingredient, so no DEFAULT
     -- here: an empty array would be a row the model cannot represent.
-    ingredients TEXT[] NOT NULL,
+    ingredients TEXT[] NOT NULL CHECK (cardinality(ingredients) > 0),
 
     -- Ordered. A recipe with no steps recorded yet is legal.
     steps       TEXT[] NOT NULL DEFAULT '{}',
