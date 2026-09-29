@@ -13,6 +13,25 @@
 -- recipe steps.
 
 -- ---------------------------------------------------------------------------
+-- user_profile: a person and the food rules they have declared.
+-- ---------------------------------------------------------------------------
+CREATE TABLE user_profile (
+    id           BIGSERIAL PRIMARY KEY,
+
+    name         TEXT NOT NULL,
+
+    -- The sealed Restriction hierarchy, flattened to a {kind, value} pair
+    -- per rule:
+    --   [{"kind":"ALLERGEN","value":"PEANUTS"},
+    --    {"kind":"DIET","value":"VEGAN"},
+    --    {"kind":"DISLIKE","value":"cilantro"}]
+    -- kind is the subtype discriminator; value is an Allergen name, a
+    -- DietType name, or the disliked ingredient text. No code reads or
+    -- writes this column yet -- the mapping lands with the repositories.
+    restrictions JSONB NOT NULL DEFAULT '[]'
+);
+
+-- ---------------------------------------------------------------------------
 -- pantry_item: one food in a user's pantry.
 -- ---------------------------------------------------------------------------
 CREATE TABLE pantry_item (
@@ -50,25 +69,6 @@ CREATE TABLE pantry_item (
 );
 
 CREATE INDEX pantry_item_user_profile_id_idx ON pantry_item (user_profile_id);
-
--- ---------------------------------------------------------------------------
--- user_profile: a person and the food rules they have declared.
--- ---------------------------------------------------------------------------
-CREATE TABLE user_profile (
-    id           BIGSERIAL PRIMARY KEY,
-
-    name         TEXT NOT NULL,
-
-    -- The sealed Restriction hierarchy, flattened to a {kind, value} pair
-    -- per rule:
-    --   [{"kind":"ALLERGEN","value":"PEANUTS"},
-    --    {"kind":"DIET","value":"VEGAN"},
-    --    {"kind":"DISLIKE","value":"cilantro"}]
-    -- kind is the subtype discriminator; value is an Allergen name, a
-    -- DietType name, or the disliked ingredient text. No code reads or
-    -- writes this column yet -- the mapping lands with the repositories.
-    restrictions JSONB NOT NULL DEFAULT '[]'
-);
 
 -- ---------------------------------------------------------------------------
 -- recipe: a candidate recipe and how it is labelled.
