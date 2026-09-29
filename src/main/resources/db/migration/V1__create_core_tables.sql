@@ -18,7 +18,10 @@
 CREATE TABLE pantry_item (
     -- The domain object has no id of its own; the database assigns one and
     -- the repository hands it back to the caller on save.
-    id                 BIGSERIAL PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
+
+    -- Owner: Every pantry read filters on this, Therefore index after the table.
+    user_profile_id BIGINT NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
 
     name               TEXT NOT NULL,
 
