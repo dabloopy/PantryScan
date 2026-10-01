@@ -1,0 +1,45 @@
+name: Backfill Trello board from GitHub
+
+# Manual only - run this once after setup to populate the board with
+# existing issues/PRs, then re-run it any time you want to re-sync
+# everything (it's safe to run repeatedly; it won't create duplicates).
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "Which issues/PRs to import"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - open
+          - closed
+          - all
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Backfill Trello board
+        working-directory: scripts
+        env:
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+          TRELLO_BOARD_ID: ${{ secrets.TRELLO_BOARD_ID }}
+          TRELLO_LIST_NEW_ISSUES: ${{ secrets.TRELLO_LIST_NEW_ISSUES }}
+          TRELLO_LIST_IN_PROGRESS: ${{ secrets.TRELLO_LIST_IN_PROGRESS }}
+          TRELLO_LIST_OPEN_PRS: ${{ secrets.TRELLO_LIST_OPEN_PRS }}
+          TRELLO_LIST_DONE: ${{ secrets.TRELLO_LIST_DONE }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          STATE: ${{ github.event.inputs.state }}
+        run: python trello_backfill.py

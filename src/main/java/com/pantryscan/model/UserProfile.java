@@ -1,0 +1,106 @@
+package com.pantryscan.model;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+/*
+    UserProfile holds abstract type of restrictions to cross refrence
+
+  Mutablel functions:
+    people add(Restriction restriction) and drop rules over time
+
+ (every getter returns a copy --> nothing mutable escapes)
+        only way to change a profile is [add/remove] in this class
+ */
+// Holds name and restrictions declared
+public class UserProfile {
+
+    private String name;
+    private final Set<Restriction> restrictions = new HashSet<>();
+    //setting the users profile to name
+    public UserProfile(String name) {
+        setName(name);
+    }
+
+
+    /* Changing (mutations): only two ways in
+    add(Restriction restriction)
+    remove(Restriction restriction)
+     */
+
+    //Writing its restriction by checking on the Restriction class
+    public void add(Restriction restriction) {
+        restrictions.add(Objects.requireNonNull(restriction, "restriction"));
+    }
+    //removing its restriction by checking on the Restriction class
+    public void remove(Restriction restriction) {
+        restrictions.remove(restriction);
+    }
+    //name set and argument if not set
+    public void setName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        this.name = name.strip();
+    }
+
+    // Requests:
+    //set too string so imutable
+    public String getName() {
+        return name;
+    }
+
+    //rules is immutable because its a copy of restrictions
+    public Set<Restriction> getRestrictions() {
+        return Set.copyOf(restrictions);
+    }
+
+    //Rules violation for (hard) which will be excluded for users (alergic or strict diet)
+    public Set<Restriction> getHardRestrictions() {
+        Set<Restriction> hard = new HashSet<>();
+        //get restrrictions
+        for (Restriction r : restrictions) {
+            //set them as hard restrictions (allergies or diets)
+            if (r.isHard()) {
+                hard.add(r);
+            }
+        }
+        //give back a copy so it doesnt get modified
+        return Set.copyOf(hard);
+    }
+
+    //rules on violation for lower rank--> (dislikes)
+    public Set<Restriction> getSoftRestrictions() {
+        Set<Restriction> soft = new HashSet<>();
+        for (Restriction r : restrictions) {
+            //add as long as is not in hard restriction
+            if (!r.isHard()) {
+                soft.add(r);
+            }
+        }
+        //return copy
+        return Set.copyOf(soft);
+    }
+
+
+    /* items forbided from the pantry:
+        this is where the constraints will to check agianst pantry
+        checks -> if item is excluded from users(True if any hard restrictions are violated)
+
+        We will use this to build the agents verdict on suggsesting food later
+     */
+    public boolean forbids(PantryItem item) {
+        for (Restriction r : restrictions) {
+            if (r.isHard() && r.isViolatedBy(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public String toString() {
+        return name + " " + restrictions;
+    }
+}

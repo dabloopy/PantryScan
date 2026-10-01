@@ -1,15 +1,19 @@
 # Secrets — never commit these
 .env
 .env.local
+!.env.example
 *.pem
 *.key
+# Cowork file deliveries — never part of the project
+Claude outputs/
 
-# Maven
+# Maven build output
 target/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
 release.properties
+.mvn/wrapper/maven-wrapper.jar
 
 # Compiled output
 *.class

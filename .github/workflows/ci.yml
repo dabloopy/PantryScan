@@ -1,0 +1,29 @@
+# Runs on every pull request and on pushes to the long-lived branches.
+# GitHub reads any .yml file in .github/workflows/ automatically.
+name: CI
+
+on:
+  pull_request:          # any PR, whatever the target branch
+  push:
+    branches: [main, staging]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest   # a fresh Ubuntu VM per run; nothing persists between runs
+
+    steps:
+      # Check out the commit being tested.
+      - uses: actions/checkout@v4
+
+      # Install a JDK. Same major version as maven.compiler.release in pom.xml.
+      # cache: maven keeps ~/.m2 between runs so dependencies aren't
+      # re-downloaded every time (cuts the run from ~2 min to ~30 s).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # -B = batch mode: no colour codes or progress bars in the log.
+      # verify = compile, run tests, package; fails the job on any test failure.
+      - run: mvn -B verify
