@@ -15,16 +15,6 @@ spring:
     username: ${POSTGRES_USER:pantryscan}
     password: ${POSTGRES_PASSWORD:pantryscan}
 
-  jpa:
-    hibernate:
-      # Flyway owns the schema. "validate" makes Hibernate check at startup
-      # that every @Entity matches its table and fail loudly if not — it never
-      # creates or alters tables. (The alternative, "update", silently mutates
-      # the schema and is how two teammates end up with different databases.)
-      ddl-auto: validate
-    # Don't hold a DB connection open for the whole HTTP request.
-    open-in-view: false
-
   flyway:
     enabled: true
     locations: classpath:db/migration

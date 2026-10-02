@@ -14,7 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *     in com.pantryscan and below, and wire them together.
  *
  * Startup order is the same as before, just automated:
- * config → DataSource → Flyway migrate → Hibernate validate → Tomcat listens.
+ * config → DataSource → Flyway migrate → Tomcat listens.
  */
 @SpringBootApplication
 public class PantryScanApplication {

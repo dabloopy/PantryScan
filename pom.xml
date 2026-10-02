@@ -32,12 +32,13 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Hibernate + HikariCP pool + Spring Data repositories.
-             @Entity classes map to tables; JpaRepository gives save/find. -->
+        <!-- JdbcTemplate + HikariCP pool. No ORM: repositories are
+             hand-written SQL, and Flyway alone owns the schema. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
+        
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
