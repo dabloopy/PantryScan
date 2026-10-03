@@ -22,6 +22,11 @@ spring:
 server:
   port: ${PORT:8080}
 
+# Open Food Facts. User-Agent is required — OFF rejects anonymous clients.
+openfoodfacts:
+  base-url: https://world.openfoodfacts.org
+  user-agent: PantryScan/0.1 (https://github.com/dabloopy/PantryScan)
+
 management:
   endpoints:
     web:
