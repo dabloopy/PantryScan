@@ -26,10 +26,7 @@ public record OpenFoodFactsResponse(
         int status,
         Product product
 ) {
-        /**
-         * Product information for the response. Only the fields we care about.
-         * 
-         */
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Product(
             @JsonProperty("product_name") String productName,
