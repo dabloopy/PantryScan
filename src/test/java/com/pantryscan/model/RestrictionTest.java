@@ -74,4 +74,15 @@ class RestrictionTest {
         assertEquals("gluten free", Restriction.diet(DietType.GLUTEN_FREE).describe());
         assertEquals("dislikes onion", Restriction.dislike("Onion").describe());
     }
+
+    @Test
+    void kindAndValueRoundTrip() {
+        for (Restriction r : java.util.List.of(
+                Restriction.allergy(Allergen.TREE_NUTS),
+                Restriction.diet(DietType.GLUTEN_FREE),
+                Restriction.dislike("  Olives "))) {
+            assertEquals(r, Restriction.of(r.kind(), r.value()));
+        }
+        assertEquals("olives", Restriction.dislike("  Olives ").value());
+    }
 }

@@ -78,4 +78,64 @@ class PantryItemTest {
 
         assertFalse(item.hasIngredient("peanuts"));
     }
+
+    // --- builder ---
+
+    @Test
+    void builderFillsEveryField() {
+        PantryItem item = PantryItem.builder("Hazelnut spread")
+                .barcode("3017624010701")
+                .ingredients("Sugar", "Hazelnuts")
+                .allergens(Allergen.TREE_NUTS)
+                .nutrition(new NutritionFacts(java.util.Map.of(Nutrient.SUGARS, 56.3)))
+                .quantity(400, "g")
+                .build();
+
+        assertEquals("Hazelnut spread", item.getName());
+        assertEquals("3017624010701", item.getBarcode());
+        assertEquals(List.of("Sugar", "Hazelnuts"), item.getIngredients());
+        assertEquals(Set.of(Allergen.TREE_NUTS), item.getDeclaredAllergens());
+        assertEquals(56.3, item.getNutrition().get(Nutrient.SUGARS).orElseThrow());
+        assertEquals(400, item.getQuantity());
+        assertEquals("g", item.getUnit());
+    }
+
+    @Test
+    void builderDefaultsOptionalFields() {
+        PantryItem item = PantryItem.builder("Rice").quantity(1, "kg").build();
+
+        assertNull(item.getBarcode());
+        assertTrue(item.getIngredients().isEmpty());
+        assertTrue(item.getDeclaredAllergens().isEmpty());
+        assertEquals(NutritionFacts.empty(), item.getNutrition());
+        assertNull(item.getId());
+    }
+
+    @Test
+    void builderRunsTheSameValidationAsTheConstructor() {
+        assertThrows(IllegalArgumentException.class,
+                () -> PantryItem.builder(" ").quantity(1, "g").build());
+        assertThrows(IllegalArgumentException.class,
+                () -> PantryItem.builder("Rice").build());               // no unit
+        assertThrows(IllegalArgumentException.class,
+                () -> PantryItem.builder("Rice").quantity(-1, "g").build());
+    }
+
+    @Test
+    void builderIsNotAffectedByChangesToTheCallersList() {
+        List<String> ingredients = new ArrayList<>(List.of("Rice"));
+        PantryItem.Builder builder = PantryItem.builder("Rice").ingredients(ingredients).quantity(1, "kg");
+
+        ingredients.add("Peanuts");
+
+        assertFalse(builder.build().hasIngredient("peanuts"));
+    }
+
+    @Test
+    void idCanOnlyBeAssignedOnce() {
+        PantryItem item = PantryItem.builder("Rice").quantity(1, "kg").build();
+        item.assignId(7);
+        item.assignId(7);   // same id again is fine
+        assertThrows(IllegalStateException.class, () -> item.assignId(8));
+    }
 }
