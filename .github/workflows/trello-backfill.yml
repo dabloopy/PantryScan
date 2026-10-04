@@ -16,6 +16,13 @@ on:
           - closed
           - all
 
+# GITHUB_TOKEN needs explicit read access to issues/PRs; the repo's
+# default token permissions may not include them.
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
 jobs:
   backfill:
     runs-on: ubuntu-latest
