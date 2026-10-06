@@ -16,6 +16,9 @@ import java.util.Set;
 // Holds name and restrictions declared
 public class UserProfile {
 
+    // Database key. Null until the profile is first saved; the repository
+    // assigns it once and it never changes after that.
+    private Long id;
     private String name;
     private final Set<Restriction> restrictions = new HashSet<>();
     //setting the users profile to name
@@ -45,7 +48,23 @@ public class UserProfile {
         this.name = name.strip();
     }
 
+    /*
+     Called by the repository after INSERT (or when loading a row).
+     Guarded so an id can't be swapped out from under a saved profile.
+     */
+    public void assignId(long id) {
+        if (this.id != null && this.id != id) {
+            throw new IllegalStateException("profile already has id " + this.id);
+        }
+        this.id = id;
+    }
+
     // Requests:
+    //null means "not saved yet"
+    public Long getId() {
+        return id;
+    }
+
     //set too string so imutable
     public String getName() {
         return name;

@@ -31,6 +31,30 @@ public abstract sealed class Restriction
     //for the UI and for verdict explanations
     public abstract String describe();
 
+    /*
+     Storage form: every restriction flattens to a {kind, value} pair
+     (see the restrictions JSONB column in V1__create_core_tables.sql).
+       ALLERGEN -> an Allergen name    e.g. "PEANUTS"
+       DIET     -> a DietType name     e.g. "VEGAN"
+       DISLIKE  -> the ingredient text e.g. "cilantro"
+     of(kind, value) is the reverse, so of(r.kind(), r.value()).equals(r)
+     */
+    public enum Kind { ALLERGEN, DIET, DISLIKE }
+
+    public abstract Kind kind();
+
+    public abstract String value();
+
+    public static Restriction of(Kind kind, String value) {
+        Objects.requireNonNull(kind, "kind");
+        Objects.requireNonNull(value, "value");
+        return switch (kind) {
+            case ALLERGEN -> allergy(Allergen.valueOf(value));
+            case DIET -> diet(DietType.valueOf(value));
+            case DISLIKE -> dislike(value);
+        };
+    }
+
     // Restriction <type> creations of new ones
 
     public static Restriction allergy(Allergen allergen) {
@@ -79,6 +103,16 @@ public abstract sealed class Restriction
         @Override
         public String describe() {
             return "allergic to " + allergen.name().toLowerCase().replace('_', ' ');
+        }
+
+        @Override
+        public Kind kind() {
+            return Kind.ALLERGEN;
+        }
+
+        @Override
+        public String value() {
+            return allergen.name();
         }
 
         // equals/hashCode so a Set<Restriction>
@@ -166,6 +200,16 @@ public abstract sealed class Restriction
         }
 
         @Override
+        public Kind kind() {
+            return Kind.DIET;
+        }
+
+        @Override
+        public String value() {
+            return diet.name();
+        }
+
+        @Override
         public boolean equals(Object o) {
             return o instanceof DietRestriction other && diet == other.diet;
         }
@@ -205,6 +249,16 @@ public abstract sealed class Restriction
         @Override
         public String describe() {
             return "dislikes " + ingredient;
+        }
+
+        @Override
+        public Kind kind() {
+            return Kind.DISLIKE;
+        }
+
+        @Override
+        public String value() {
+            return ingredient;
         }
 
         @Override

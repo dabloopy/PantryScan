@@ -15,9 +15,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * `docker compose up`. GitHub's ubuntu runners have Docker, so CI runs it too.
  *
  * Passing means: the context wired every bean, Flyway migrated an empty DB
- * from scratch, and Hibernate validated the (currently empty) entity set
- * against it. When #8 adds entities and migrations, this test is what catches
- * a column-name mismatch between the two.
+ * from scratch. Per-table round-trip checks live in the repository tests
+ * (e.g. UserProfileRepositoryTest).
  */
 @SpringBootTest
 @Testcontainers
