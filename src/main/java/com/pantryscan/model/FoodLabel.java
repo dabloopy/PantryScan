@@ -73,7 +73,9 @@ public record FoodLabel(String name, String ingredientText, String mayContainTex
         if (text == null) {
             return new String[] {"", ""};
         }
-        // toLowerCase(ROOT) keeps indexes lined up with the original text
+        // NOT IngredientText.normalise: stripping accents can change the
+        // length, and m.start() must line up with the original text.
+        // toLowerCase(ROOT) keeps the indexes the same.
         Matcher m = MAY_CONTAIN.matcher(text.toLowerCase(Locale.ROOT));
         if (!m.find()) {
             return new String[] {text, ""};

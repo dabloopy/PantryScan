@@ -1,6 +1,7 @@
 package com.pantryscan.service.safety;
 
 import com.pantryscan.model.FoodLabel;
+import com.pantryscan.model.IngredientText;
 import com.pantryscan.model.PantryItem;
 import com.pantryscan.model.Recipe;
 import com.pantryscan.model.Restriction;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /*
@@ -90,8 +90,7 @@ public class SafetyChecker {
      Deliberately loose -- a wrong match can only add problems, not hide them.
      */
     private static boolean sameFood(String ingredient, PantryItem item) {
-        String line = ingredient.toLowerCase(Locale.ROOT);
-        String name = item.getName().toLowerCase(Locale.ROOT);
-        return line.contains(name) || name.contains(line);
+        return IngredientText.mentions(ingredient, item.getName())
+                || IngredientText.mentions(item.getName(), ingredient);
     }
 }

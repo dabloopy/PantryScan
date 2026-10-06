@@ -32,7 +32,7 @@ public class PantryItem {
     private final String barcode;
     // as listed on the label, in order
     private final List<String> ingredients;
-    // the raw label text, for allergen keyword search
+    // the label text, normalised once (IngredientText), for searching. Not stored.
     private final String ingredientText;
     private final Set<Allergen> declaredAllergens;
     // "may contain" allergens (Open Food Facts traces_tags). Not in the DB yet.
@@ -56,7 +56,7 @@ public class PantryItem {
         this.barcode = barcode;
         // immutable copy
         this.ingredients = List.copyOf(ingredients);
-        this.ingredientText = String.join(", ", this.ingredients).toLowerCase();
+        this.ingredientText = IngredientText.normalise(String.join(", ", this.ingredients));
 
         // our own set
         this.declaredAllergens = declaredAllergens.isEmpty()
@@ -92,7 +92,7 @@ public class PantryItem {
 
     // is this word anywhere in the ingredient list?
     public boolean hasIngredient(String ingredient) {
-        return ingredientText.contains(ingredient.strip().toLowerCase());
+        return ingredientText.contains(IngredientText.normalise(ingredient));
     }
 
     public void setQuantity(double quantity) {

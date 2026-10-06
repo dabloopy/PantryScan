@@ -2,6 +2,7 @@ package com.pantryscan.model;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -340,13 +341,12 @@ public abstract sealed class Restriction
             if (ingredient.isBlank()) {
                 throw new IllegalArgumentException("ingredient is required");
             }
-            this.ingredient = ingredient.strip().toLowerCase();
+            this.ingredient = ingredient.strip().toLowerCase(Locale.ROOT);
         }
 
         @Override
         public Optional<Violation> check(FoodLabel food) {
-            if (IngredientMatcher.normalise(food.ingredientText())
-                    .contains(IngredientMatcher.normalise(ingredient))) {
+            if (IngredientText.mentions(food.ingredientText(), ingredient)) {
                 return found(food, Violation.Reason.DISLIKED, "contains " + ingredient);
             }
             return Optional.empty();

@@ -1,9 +1,7 @@
 package com.pantryscan.model;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -61,7 +59,7 @@ public final class IngredientMatcher {
         if (text == null || text.isBlank()) {
             return Optional.empty();
         }
-        String masked = mask(normalise(text));
+        String masked = mask(IngredientText.normalise(text));
         for (String term : terms) {
             int at = masked.indexOf(term);
             if (at >= 0) {
@@ -95,20 +93,10 @@ public final class IngredientMatcher {
         return text;
     }
 
-    /*
-     Lower-case, strip accents ("crème fraîche" -> "creme fraiche"), and turn
-     curly apostrophes into straight ones, so keywords only need one spelling.
-     */
-    static String normalise(String text) {
-        String stripped = Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        return stripped.toLowerCase(Locale.ROOT).replace('’', '\'');
-    }
-
     private static List<String> normaliseAll(List<String> words) {
         List<String> out = new ArrayList<>();
         for (String word : words) {
-            out.add(normalise(word.strip()));
+            out.add(IngredientText.normalise(word));
         }
         return List.copyOf(out);
     }

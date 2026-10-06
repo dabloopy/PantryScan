@@ -1,6 +1,7 @@
 package com.pantryscan.model;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,7 +29,7 @@ public record Recipe(String name, List<String> ingredients, List<String> steps, 
         // Normalising ingredients
         List<String> cleaned = new ArrayList<>();
         for (String ingredient : ingredients) {
-            cleaned.add(normalise(ingredient));
+            cleaned.add(clean(ingredient));
         }
         ingredients = List.copyOf(cleaned);
 
@@ -36,18 +37,27 @@ public record Recipe(String name, List<String> ingredients, List<String> steps, 
         //Normalising tags
         Set<String> cleanedTags = new HashSet<>();
         for (String tag : tags) {
-            cleanedTags.add(normalise(tag));
+            cleanedTags.add(clean(tag));
         }
         tags = Set.copyOf(cleanedTags);
     }
 
-    // does this recipe call for the ingredient?
+    // does this recipe call for the ingredient? ("jalapeno" matches "jalapeño")
     public boolean requires(String ingredient) {
-        return ingredients.contains(normalise(ingredient));
+        return containsSame(ingredients, ingredient);
     }
 
     public boolean hasTag(String tag) {
-        return tags.contains(normalise(tag));
+        return containsSame(tags, tag);
+    }
+
+    private static boolean containsSame(Iterable<String> values, String wanted) {
+        for (String value : values) {
+            if (IngredientText.same(value, wanted)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 
@@ -72,10 +82,14 @@ public record Recipe(String name, List<String> ingredients, List<String> steps, 
         return false;
     }
 
-    private static String normalise(String s) {
+    /*
+     Validate and tidy for STORING: trimmed and lower-case, accents kept so the
+     UI shows "crème fraîche". Comparisons go through IngredientText instead.
+     */
+    private static String clean(String s) {
         if (s == null || s.isBlank()) {
             throw new IllegalArgumentException("blank ingredient or tag");
         }
-        return s.strip().toLowerCase();
+        return s.strip().toLowerCase(Locale.ROOT);
     }
 }
