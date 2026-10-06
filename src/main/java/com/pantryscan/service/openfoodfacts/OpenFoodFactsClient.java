@@ -23,7 +23,7 @@ public class OpenFoodFactsClient {
 
     // Only the fields the mapper reads. Asking for less = smaller, faster response.
     private static final String FIELDS =
-            "product_name,ingredients_text,ingredients_text_en,allergens_tags,nutriments";
+            "product_name,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,nutriments";
 
     private final RestClient restClient;
 

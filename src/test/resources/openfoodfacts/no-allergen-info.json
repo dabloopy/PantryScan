@@ -1,0 +1,9 @@
+{
+    "code": "0000000000024",
+    "product": {
+        "product_name": "Chocolate Chip Cookies",
+        "nutriments": { "energy-kcal_100g": 480 }
+    },
+    "status": 1,
+    "status_verbose": "product found"
+}

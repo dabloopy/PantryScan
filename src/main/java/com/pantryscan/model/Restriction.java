@@ -3,14 +3,16 @@ package com.pantryscan.model;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /*
  Rule a user has about food and how to check an item against it
  - constraint engine loop over a Set<Restriction> without knowing which kinds are in it
  - subclasses nested so nothing outside this file needs to name them
-    **I might change later since i see an issue in finding a broken spot or adding allergies/diets**
-            **just like KOSHER and HALAL**
+ - check(FoodLabel) returns a Violation naming the broken spot (which food,
+   which word, and why), so the safety verdict can tell the user
+    **KOSHER and HALAL still can't be checked -- see DietRestriction**
  */
 public abstract sealed class Restriction
         permits Restriction.AllergenRestriction,
@@ -19,8 +21,16 @@ public abstract sealed class Restriction
 
     // --- the contract every restriction fulfils ---
 
+    /*
+     Does this food break the rule? If so, say how (the evidence a verdict shows).
+     Works the same for a scanned product and a recipe ingredient line.
+     */
+    public abstract Optional<Violation> check(FoodLabel food);
+
     //does  item break the rule?
-    public abstract boolean isViolatedBy(PantryItem item);
+    public final boolean isViolatedBy(PantryItem item) {
+        return check(FoodLabel.of(item)).isPresent();
+    }
 
     /*
      Hard: violating it excludes the item entirely (allergies, diets).
@@ -74,6 +84,26 @@ public abstract sealed class Restriction
         return describe();
     }
 
+    // --- helpers shared by the subclasses ---
+
+    Optional<Violation> found(FoodLabel food, Violation.Reason reason, String detail) {
+        return Optional.of(new Violation(this, food.name(), reason, detail));
+    }
+
+    // "may contain" from either the label's trace list or the label's text
+    static Optional<Violation> mayContain(Restriction rule, FoodLabel food, Allergen allergen) {
+        if (food.traces().contains(allergen)) {
+            return rule.found(food, Violation.Reason.MAY_CONTAIN,
+                    "may contain traces of " + allergen.displayName());
+        }
+        Optional<String> word = allergen.findIn(food.mayContainText());
+        if (word.isPresent()) {
+            return rule.found(food, Violation.Reason.MAY_CONTAIN,
+                    "may contain " + allergen.displayName() + " ('" + word.get() + "')");
+        }
+        return Optional.empty();
+    }
+
     // --Using Subclasses so each holds exactly one of data and check--
     // I might change later since i see an issue in finding a broken spot or adding allergies/diets
 
@@ -90,9 +120,31 @@ public abstract sealed class Restriction
             this.allergen = Objects.requireNonNull(allergen, "allergen");
         }
 
+        /*
+         Checked in order of certainty: label, ingredient text, "may contain",
+         then "we don't know". Allergies count cross-contamination: a peanut
+         allergy fails on "may contain traces of peanuts".
+         */
         @Override
-        public boolean isViolatedBy(PantryItem item) {
-            return item.contains(allergen);
+        public Optional<Violation> check(FoodLabel food) {
+            String name = allergen.displayName();
+            if (food.declared().contains(allergen)) {
+                return found(food, Violation.Reason.DECLARED, "label declares " + name);
+            }
+            Optional<String> word = allergen.findIn(food.ingredientText());
+            if (word.isPresent()) {
+                return found(food, Violation.Reason.INGREDIENT,
+                        "contains " + name + " ('" + word.get() + "')");
+            }
+            Optional<Violation> trace = mayContain(this, food, allergen);
+            if (trace.isPresent()) {
+                return trace;
+            }
+            if (!food.hasIngredientList()) {
+                return found(food, Violation.Reason.NO_INFO,
+                        "no ingredient list, so " + name + " can't be ruled out");
+            }
+            return Optional.empty();
         }
 
         @Override
@@ -102,7 +154,7 @@ public abstract sealed class Restriction
 
         @Override
         public String describe() {
-            return "allergic to " + allergen.name().toLowerCase().replace('_', ' ');
+            return "allergic to " + allergen.displayName();
         }
 
         @Override
@@ -135,13 +187,31 @@ public abstract sealed class Restriction
      */
     static final class DietRestriction extends Restriction {
 
-        private static final List<String> MEAT = List.of(
-                "beef", "pork", "chicken", "turkey", "lamb", "veal", "bacon",
-                "ham", "sausage", "gelatin", "lard", "duck", "venison");
+        private static final IngredientMatcher MEAT = new IngredientMatcher(
+                List.of("beef", "pork", "chicken", "turkey", "lamb", "mutton", "veal",
+                        "venison", "goat", "rabbit", "duck", "goose", "bacon", "ham",
+                        "prosciutto", "pancetta", "salami", "pepperoni", "chorizo",
+                        "sausage", "hot dog", "jerky", "meat", "gelatin", "gelatine",
+                        "lard", "suet", "tallow", "collagen", "bone broth", "bone marrow",
+                        "foie gras"),
+                // look like meat words, aren't meat
+                List.of("graham", "champagne", "chamomile", "champignon", "hamachi",
+                        "collard", "beefsteak tomato", "lamb's lettuce", "goat cheese",
+                        "goat's cheese", "goat milk", "goat's milk", "duck sauce",
+                        "meatless", "coconut meat", "nutmeat", "chicken of the woods",
+                        "vegan sausage", "vegetarian sausage", "veggie sausage",
+                        "plant-based meat", "vegan meat"),
+                List.of("meat"));
 
-        private static final List<String> FISH_AND_SEAFOOD = List.of(
-                "fish", "salmon", "tuna", "cod", "anchovy", "shrimp", "prawn",
-                "crab", "lobster", "clam", "mussel", "oyster", "squid");
+        // Not meat or fish, but not vegan either.
+        private static final IngredientMatcher OTHER_ANIMAL = new IngredientMatcher(
+                List.of("honey", "beeswax", "carmine", "cochineal", "shellac",
+                        "isinglass", "royal jelly", "propolis", "lanolin", "e120", "e904"),
+                List.of("honeydew", "honeycrisp", "honeysuckle", "vegan honey"),
+                List.of());
+
+        private static final Set<Allergen> SEAFOOD =
+                EnumSet.of(Allergen.FISH, Allergen.CRUSTACEANS, Allergen.MOLLUSCS);
 
         private final DietType diet;
 
@@ -149,44 +219,81 @@ public abstract sealed class Restriction
             this.diet = Objects.requireNonNull(diet, "diet");
         }
 
-        @Override
-        public boolean isViolatedBy(PantryItem item) {
+        /*
+         What each diet rules out:
+           allergens -> reuse the allergen keyword lists (vegan rules out milk & eggs)
+           words     -> extra word lists (meat, honey)
+           traces    -> does "may contain" count? Yes for diets people follow for
+                        medical reasons (gluten free for coeliacs, dairy/nut free);
+                        no for ethical diets (a vegan can eat "may contain milk").
+         */
+        private Set<Allergen> allergens() {
             return switch (diet) {
-                case VEGAN -> containsAny(item, EnumSet.of(
-                        Allergen.MILK, Allergen.EGGS, Allergen.FISH,
-                        Allergen.CRUSTACEANS, Allergen.MOLLUSCS))
-                        || hasAny(item, MEAT) || hasAny(item, FISH_AND_SEAFOOD);
-                case VEGETARIAN -> containsAny(item, EnumSet.of(
-                        Allergen.FISH, Allergen.CRUSTACEANS, Allergen.MOLLUSCS))
-                        || hasAny(item, MEAT) || hasAny(item, FISH_AND_SEAFOOD);
-                case PESCATARIAN -> hasAny(item, MEAT);
-                case GLUTEN_FREE -> item.contains(Allergen.GLUTEN);
-                case DAIRY_FREE -> item.contains(Allergen.MILK);
-                case NUT_FREE -> item.contains(Allergen.PEANUTS) || item.contains(Allergen.TREE_NUTS);
-                /* --GAP--
-                  ** KOSHER and HALAL (declared for now)
-                      *checking them needs certification data (we dont have it) need to look into
-                 */
-                case KOSHER, HALAL -> false;
+                case VEGAN -> EnumSet.of(Allergen.MILK, Allergen.EGGS,
+                        Allergen.FISH, Allergen.CRUSTACEANS, Allergen.MOLLUSCS);
+                case VEGETARIAN -> SEAFOOD;
+                case GLUTEN_FREE -> EnumSet.of(Allergen.GLUTEN);
+                case DAIRY_FREE -> EnumSet.of(Allergen.MILK);
+                case NUT_FREE -> EnumSet.of(Allergen.PEANUTS, Allergen.TREE_NUTS);
+                case PESCATARIAN, KOSHER, HALAL -> Set.of();
             };
         }
 
-        private static boolean containsAny(PantryItem item, Set<Allergen> allergens) {
-            for (Allergen allergen : allergens) {
-                if (item.contains(allergen)) {
-                    return true;
-                }
-            }
-            return false;
+        private List<IngredientMatcher> words() {
+            return switch (diet) {
+                case VEGAN -> List.of(MEAT, OTHER_ANIMAL);
+                case VEGETARIAN, PESCATARIAN -> List.of(MEAT);
+                default -> List.of();
+            };
         }
 
-        private static boolean hasAny(PantryItem item, List<String> words) {
-            for (String word : words) {
-                if (item.hasIngredient(word)) {
-                    return true;
+        private boolean tracesCount() {
+            return diet == DietType.GLUTEN_FREE
+                    || diet == DietType.DAIRY_FREE
+                    || diet == DietType.NUT_FREE;
+        }
+
+        @Override
+        public Optional<Violation> check(FoodLabel food) {
+            /* --GAP--
+              ** KOSHER and HALAL (declared for now)
+                  *checking them needs certification data (we dont have it) need to look into
+             */
+            if (diet == DietType.KOSHER || diet == DietType.HALAL) {
+                return Optional.empty();
+            }
+            for (Allergen allergen : allergens()) {
+                if (food.declared().contains(allergen)) {
+                    return found(food, Violation.Reason.DECLARED,
+                            "label declares " + allergen.displayName());
+                }
+                Optional<String> word = allergen.findIn(food.ingredientText());
+                if (word.isPresent()) {
+                    return found(food, Violation.Reason.INGREDIENT,
+                            "contains " + allergen.displayName() + " ('" + word.get() + "')");
                 }
             }
-            return false;
+            for (IngredientMatcher matcher : words()) {
+                Optional<String> word = matcher.findIn(food.ingredientText());
+                if (word.isPresent()) {
+                    String what = matcher == MEAT ? "meat" : "an animal product";
+                    return found(food, Violation.Reason.INGREDIENT,
+                            "contains " + what + " ('" + word.get() + "')");
+                }
+            }
+            if (tracesCount()) {
+                for (Allergen allergen : allergens()) {
+                    Optional<Violation> trace = mayContain(this, food, allergen);
+                    if (trace.isPresent()) {
+                        return trace;
+                    }
+                }
+            }
+            if (!food.hasIngredientList()) {
+                return found(food, Violation.Reason.NO_INFO,
+                        "no ingredient list, so it can't be confirmed " + describe());
+            }
+            return Optional.empty();
         }
 
         @Override
@@ -237,8 +344,12 @@ public abstract sealed class Restriction
         }
 
         @Override
-        public boolean isViolatedBy(PantryItem item) {
-            return item.hasIngredient(ingredient);
+        public Optional<Violation> check(FoodLabel food) {
+            if (IngredientMatcher.normalise(food.ingredientText())
+                    .contains(IngredientMatcher.normalise(ingredient))) {
+                return found(food, Violation.Reason.DISLIKED, "contains " + ingredient);
+            }
+            return Optional.empty();
         }
 
         @Override

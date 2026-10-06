@@ -1,0 +1,12 @@
+{
+    "code": "0000000000017",
+    "product": {
+        "product_name": "Oat & Raisin Cereal Bar",
+        "ingredients_text_en": "Rolled oats, raisins (25%), glucose syrup, sunflower oil, honey, salt. May contain traces of peanuts and other nuts.",
+        "allergens_tags": [],
+        "traces_tags": ["en:peanuts", "en:nuts"],
+        "nutriments": { "energy-kcal_100g": 410, "proteins_100g": 6.1 }
+    },
+    "status": 1,
+    "status_verbose": "product found"
+}

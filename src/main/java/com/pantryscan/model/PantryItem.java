@@ -35,15 +35,22 @@ public class PantryItem {
     // the raw label text, for allergen keyword search
     private final String ingredientText;
     private final Set<Allergen> declaredAllergens;
+    // "may contain" allergens (Open Food Facts traces_tags). Not in the DB yet.
+    private final Set<Allergen> declaredTraces;
     private final NutritionFacts nutrition;
 
     private double quantity;
     // "g", "ml", "count"
     private final String unit;
 
-    //(name, barcode, ingredients, allergens, nutrition)
+    //(name, barcode, ingredients, allergens, nutrition) -- no trace info
     public PantryItem(String name, String barcode, List<String> ingredients, Set<Allergen> declaredAllergens,
                       NutritionFacts nutrition, double quantity, String unit) {
+        this(name, barcode, ingredients, declaredAllergens, Set.of(), nutrition, quantity, unit);
+    }
+
+    public PantryItem(String name, String barcode, List<String> ingredients, Set<Allergen> declaredAllergens,
+                      Set<Allergen> declaredTraces, NutritionFacts nutrition, double quantity, String unit) {
 
         this.name = requireText(name, "name");
         this.barcode = barcode;
@@ -54,6 +61,8 @@ public class PantryItem {
         // our own set
         this.declaredAllergens = declaredAllergens.isEmpty()
                 ? EnumSet.noneOf(Allergen.class) : EnumSet.copyOf(declaredAllergens);
+        this.declaredTraces = declaredTraces.isEmpty()
+                ? EnumSet.noneOf(Allergen.class) : EnumSet.copyOf(declaredTraces);
         this.nutrition = Objects.requireNonNull(nutrition, "nutrition");
         this.unit = requireText(unit, "unit");
         // reuse the validation
@@ -127,6 +136,10 @@ public class PantryItem {
         return Set.copyOf(declaredAllergens);
     }
 
+    public Set<Allergen> getDeclaredTraces() {
+        return Set.copyOf(declaredTraces);
+    }
+
     public NutritionFacts getNutrition() {
         //safe to share because its enum
         return nutrition;
@@ -159,8 +172,8 @@ public class PantryItem {
 
        name     -> required (passed to builder())
        quantity -> required, along with its unit (quantity(400, "g"))
-       barcode, ingredients, allergens, nutrition -> optional;
-                   default to null / empty / empty / NutritionFacts.empty()
+       barcode, ingredients, allergens, traces, nutrition -> optional;
+                   default to null / empty / empty / empty / NutritionFacts.empty()
 
      Nothing is checked until build(), so a half-filled builder is fine to
      pass around. build() throws IllegalArgumentException exactly as the
@@ -172,6 +185,7 @@ public class PantryItem {
         private String barcode;
         private List<String> ingredients = List.of();
         private Set<Allergen> allergens = Set.of();
+        private Set<Allergen> traces = Set.of();
         private NutritionFacts nutrition = NutritionFacts.empty();
         private double quantity;
         private String unit;
@@ -203,6 +217,16 @@ public class PantryItem {
             return this;
         }
 
+        // "may contain" allergens
+        public Builder traces(Allergen... traces) {
+            return traces(Set.of(traces));
+        }
+
+        public Builder traces(Set<Allergen> traces) {
+            this.traces = Set.copyOf(traces);
+            return this;
+        }
+
         public Builder nutrition(NutritionFacts nutrition) {
             this.nutrition = nutrition;
             return this;
@@ -216,7 +240,7 @@ public class PantryItem {
         }
 
         public PantryItem build() {
-            return new PantryItem(name, barcode, ingredients, allergens, nutrition, quantity, unit);
+            return new PantryItem(name, barcode, ingredients, allergens, traces, nutrition, quantity, unit);
         }
     }
 }
