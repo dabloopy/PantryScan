@@ -36,7 +36,7 @@ class OpenFoodFactsClientTest {
 
     private static final String NUTELLA_URL =
             "https://world.openfoodfacts.org/api/v2/product/3017620422003?fields="
-            + "product_name,ingredients_text,ingredients_text_en,allergens_tags,nutriments";
+            + "product_name,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,nutriments";
 
     /** "We can look up a barcode and get product data back." */
     @Test
@@ -56,7 +56,7 @@ class OpenFoodFactsClientTest {
     @Test
     void returnsEmptyWhenNotFound() {
         server.expect(requestTo("https://world.openfoodfacts.org/api/v2/product/000?fields="
-                        + "product_name,ingredients_text,ingredients_text_en,allergens_tags,nutriments"))
+                        + "product_name,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,nutriments"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
         assertTrue(client.lookup("000").isEmpty());
