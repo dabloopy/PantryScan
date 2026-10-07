@@ -48,7 +48,7 @@ class OpenFoodFactsMapperTest {
     @Test
     void mapsProductWithNoData() {
         OpenFoodFactsResponse.Product empty =
-                new OpenFoodFactsResponse.Product(null, null, null, null, null);
+                new OpenFoodFactsResponse.Product(null, null, null, null, null, null);
 
         PantryItem item = OpenFoodFactsMapper.toPantryItem("000", empty);
 
@@ -65,11 +65,27 @@ class OpenFoodFactsMapperTest {
     @Test
     void ignoresUnknownAllergenTags() {
         OpenFoodFactsResponse.Product product = new OpenFoodFactsResponse.Product(
-                "Mystery Bar", null, "sugar, milk", List.of("en:kryptonite", "en:milk"), null);
+                "Mystery Bar", null, "sugar, milk", List.of("en:kryptonite", "en:milk"), null, null);
 
         PantryItem item = OpenFoodFactsMapper.toPantryItem("111", product);
 
         assertEquals(Set.of(Allergen.MILK), item.getDeclaredAllergens());
         assertEquals(List.of("sugar", "milk"), item.getIngredients());
+    }
+
+    /**
+     * traces_tags ("may contain") land in their own set, separate from
+     * allergens the product actually contains.
+     */
+    @Test
+    void mapsTracesSeparatelyFromAllergens() throws IOException {
+        OpenFoodFactsResponse response = mapper.readValue(
+                getClass().getResourceAsStream("/openfoodfacts/may-contain.json"),
+                OpenFoodFactsResponse.class);
+
+        PantryItem item = OpenFoodFactsMapper.toPantryItem("17", response.product());
+
+        assertTrue(item.getDeclaredAllergens().isEmpty());
+        assertEquals(Set.of(Allergen.PEANUTS, Allergen.TREE_NUTS), item.getDeclaredTraces());
     }
 }

@@ -31,7 +31,8 @@ public final class OpenFoodFactsMapper {
     public static PantryItem toPantryItem(String barcode, OpenFoodFactsResponse.Product product) {
         return new PantryItem(name(product, barcode), 
             barcode, ingredients(product), 
-            allergens(product), nutrition(product),
+            allergens(product.allergensTags()), allergens(product.tracesTags()),
+            nutrition(product),
             // The user sets the real quantity when adding the item.
             1.0, "count"
         );
@@ -110,18 +111,18 @@ public final class OpenFoodFactsMapper {
             Map.entry("en:sulphur-dioxide-and-sulphites", Allergen.SULPHITES));
 
     /**
-     * Extracts the allergens from the product.
+     * Maps OFF allergen tags (allergens_tags or traces_tags) to our enum.
      * <p>
-     * Returns an empty set if no allergens are available.
+     * Returns an empty set if there are no tags. Unknown tags are skipped.
      * 
-     * @param product The OpenFoodFactsResponse.Product to extract the allergens from.
+     * @param tags taxonomy ids like "en:milk", or null.
      * @return A set of allergens, or an empty set if not available.
      */
-    private static Set<Allergen> allergens(OpenFoodFactsResponse.Product product) {
-        if (product.allergensTags() == null) {
+    private static Set<Allergen> allergens(List<String> tags) {
+        if (tags == null) {
             return Set.of();
         }
-        return product.allergensTags().stream()
+        return tags.stream()
                 .map(TAGS::get)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());

@@ -36,6 +36,8 @@ public record OpenFoodFactsResponse(
             @JsonProperty("ingredients_text_en") String ingredientsTextEn,
             // Taxonomy ids like "en:milk", "en:nuts". Language-neutral.
             @JsonProperty("allergens_tags") List<String> allergensTags,
+            // Same taxonomy ids, for "may contain traces of ...".
+            @JsonProperty("traces_tags") List<String> tracesTags,
             Nutriments nutriments
     ) {}
 
