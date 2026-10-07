@@ -16,8 +16,6 @@ import java.util.regex.Pattern;
  Use it for COMPARING, not for storing or showing: keep the original text for
  the UI ("crème fraîche" reads better than "creme fraiche").
 
- Not safe for finding positions in the original text: stripping accents can
- change the length (see FoodLabel.split).
  */
 public final class IngredientText {
 

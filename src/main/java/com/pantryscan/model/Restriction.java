@@ -2,7 +2,6 @@ package com.pantryscan.model;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -334,14 +333,15 @@ public abstract sealed class Restriction
      */
     static final class DislikedIngredient extends Restriction {
 
-        private final String ingredient;   // stored lower-case and trimmed
+        // stored normalised (IngredientText): "Jalapeño" and "jalapeno" are one rule
+        private final String ingredient;
 
         private DislikedIngredient(String ingredient) {
             Objects.requireNonNull(ingredient, "ingredient");
             if (ingredient.isBlank()) {
                 throw new IllegalArgumentException("ingredient is required");
             }
-            this.ingredient = ingredient.strip().toLowerCase(Locale.ROOT);
+            this.ingredient = IngredientText.normalise(ingredient);
         }
 
         @Override
