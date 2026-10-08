@@ -145,6 +145,15 @@ class PantryItemRepositoryTest {
     }
 
     @Test
+    void findByIdAndUserHidesOtherUsersItems() {
+        long id = items.save(brian, spread()).getId();
+
+        assertTrue(items.findByIdAndUser(id, brian).isPresent());
+        assertTrue(items.findByIdAndUser(id, sam).isEmpty());        // Sam can't see Brian's item
+        assertTrue(items.findByIdAndUser(999_999, brian).isEmpty()); // nonexistent id
+    }
+
+    @Test
     void unknownOwnerIsRejected() {
         assertThrows(DataIntegrityViolationException.class,
                 () -> items.save(999_999, spread()));
