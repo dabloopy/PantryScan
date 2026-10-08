@@ -8,6 +8,8 @@ import com.pantryscan.repository.UserProfileRepository;
 import com.pantryscan.service.openfoodfacts.OpenFoodFactsClient;
 import com.pantryscan.service.safety.SafetyChecker;
 import com.pantryscan.service.safety.SafetyVerdict;
+import com.pantryscan.service.nutrition.NutritionRating;
+import com.pantryscan.service.nutrition.NutritionalScorer;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -49,16 +51,18 @@ public class PantryController {
     private final PantryItemRepository items;
     private final OpenFoodFactsClient openFoodFacts;
     private final SafetyChecker safety;
+    private final NutritionalScorer nutritionalScorer;
 
     /**
      * Creates a new pantry controller.
      */
     public PantryController(UserProfileRepository profiles, PantryItemRepository items,
-                            OpenFoodFactsClient openFoodFacts, SafetyChecker safety) {
+                            OpenFoodFactsClient openFoodFacts, SafetyChecker safety, NutritionalScorer nutritionalScorer) {
         this.profiles = profiles;
         this.items = items;
         this.openFoodFacts = openFoodFacts;
         this.safety = safety;
+        this.nutritionalScorer = nutritionalScorer;
     }
 
     /**
@@ -75,9 +79,23 @@ public class PantryController {
             verdicts.put(item.getId(), safety.check(item, profile));
         }
 
+        //Nutrition scoring per item, same shape: the scorer returns a list of ratings, and we only want the first one (the best one). If there are no ratings, we store null. The map is keyed by item id for easy lookup in the template.
+        Map<Long, NutritionRating> ratings = new LinkedHashMap<>();
+        for (PantryItem item : pantry) {
+            List<NutritionRating> scored = nutritionalScorer.score(item.getNutrition());
+            NutritionRating rating;
+            if (scored.isEmpty()) {
+                rating = null;
+            } else {
+                rating = scored.get(0);
+            }
+            ratings.put(item.getId(), rating);
+        }
+
         model.addAttribute("profile", profile);
         model.addAttribute("items", pantry);
         model.addAttribute("verdicts", verdicts);
+        model.addAttribute("ratings", ratings);
         return "pantry";
     }
 
