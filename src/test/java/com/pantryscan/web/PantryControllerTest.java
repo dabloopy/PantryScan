@@ -5,6 +5,8 @@ import com.pantryscan.model.NutritionFacts;
 import com.pantryscan.model.PantryItem;
 import com.pantryscan.model.Restriction;
 import com.pantryscan.model.UserProfile;
+import com.pantryscan.model.Nutrient;
+import com.pantryscan.service.nutrition.NutritionalScorer;
 import com.pantryscan.repository.PantryItemRepository;
 import com.pantryscan.repository.UserProfileRepository;
 import com.pantryscan.service.openfoodfacts.OpenFoodFactsClient;
@@ -21,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -44,15 +47,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  Flyway, no Docker. Anything the controller needs injected has to be
  provided here -- that's what the @MockitoBean fields are for.
 
- @Import(SafetyChecker.class) pulls in the REAL checker. It's pure logic
- with no dependencies, and the PASS/FAIL column is the point of the page,
- so mocking it would test nothing.
+  @Import({SafetyChecker.class, NutritionalScorer.class}) pulls in the REAL
+ checker and scorer. Both are pure logic with no dependencies, and PASS/FAIL
+ and the Nutri-Score grade are the point of the page, so mocking them would
+ test nothing.
 
  Pattern in every test: arrange (stub the mocks with when(...)), act
  (mvc.perform(...)), assert (andExpect on the response, verify on the mocks).
  */
 @WebMvcTest(PantryController.class)
-@Import(SafetyChecker.class)
+@Import({SafetyChecker.class, NutritionalScorer.class})
 class PantryControllerTest {
 
     @Autowired MockMvc mvc;                          // fake HTTP client
@@ -96,6 +100,26 @@ class PantryControllerTest {
                 .andExpect(content().string(containsString("Rice")))
                 .andExpect(content().string(containsString("Butter")))
                 .andExpect(content().string(containsString("FAIL")));
+    }
+
+    // Same page, with one item carrying real nutrition data. Nutella's
+    // per-100g values put it at Nutri-Score E; Rice has NutritionFacts.empty()
+    // so its cell shows a dash. Proves the real NutritionalScorer is wired in.
+    @Test
+    void listShowsItemsWithVerdictsAndNutriScore() throws Exception {
+        PantryItem nutella = new PantryItem("Nutella", null, List.of("sugar", "hazelnuts"),
+                Set.of(Allergen.MILK), new NutritionFacts(Map.of(
+                        Nutrient.ENERGY_KCAL, 539.0, Nutrient.SUGARS, 56.3,
+                        Nutrient.SATURATED_FAT, 10.6, Nutrient.SALT, 0.107)),
+                1, "count");
+        nutella.assignId(11);
+        when(items.findByUser(1)).thenReturn(List.of(item(10, "Rice", Set.of()), nutella));
+
+        mvc.perform(get("/profiles/1/pantry"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("FAIL")))   // Nutella: milk
+                .andExpect(content().string(containsString("E (")))    // Nutella: Nutri-Score E
+                .andExpect(content().string(containsString("—")));     // Rice: no nutrition data
     }
 
     // Scan a barcode OFF knows -> item saved for Brian, redirect back,
