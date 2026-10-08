@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title>PantryScan · Profiles</title>
+  <style>
+    .flash { background: #eef; padding: 6px 10px; }
+    .warn  { background: #fee; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <h1>PantryScan</h1>
+
+  <!-- One-shot messages from the last POST (flash attributes) -->
+  <p class="flash" th:if="${message}" th:text="${message}"></p>
+  <p class="warn" th:if="${error}" th:text="${error}"></p>
+
+  <h2>Profiles</h2>
+  <p th:if="${profiles.isEmpty()}">No profiles yet.</p>
+  <ul th:unless="${profiles.isEmpty()}">
+    <li th:each="p : ${profiles}">
+      <a th:href="@{/profiles/{id}(id=${p.id})}" th:text="${p.name}">name</a>
+      · <a th:href="@{/profiles/{id}/pantry(id=${p.id})}">pantry</a>
+    </li>
+  </ul>
+
+  <h2>New profile</h2>
+  <form th:action="@{/profiles}" method="post">
+    <label>Name <input name="name" required></label>
+    <button type="submit">Create</button>
+  </form>
+</body>
+</html>

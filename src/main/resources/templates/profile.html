@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${profile.name} + ' · Profile'">Profile</title>
+  <style>
+    .flash { background: #eef; padding: 6px 10px; }
+    .warn  { background: #fee; padding: 6px 10px; }
+    fieldset { margin-bottom: 12px; }
+    fieldset label { display: inline-block; min-width: 11em; }
+  </style>
+</head>
+<body>
+  <p><a th:href="@{/}">all profiles</a> · <a th:href="@{/profiles/{id}/pantry(id=${profile.id})}">pantry →</a></p>
+  <h1 th:text="${profile.name}">Profile</h1>
+
+  <!-- One-shot messages from the last POST (flash attributes) -->
+  <p class="flash" th:if="${message}" th:text="${message}"></p>
+  <p class="warn" th:if="${error}" th:text="${error}"></p>
+
+  <!-- One form, saved as a whole: unticked boxes mean "not any more" -->
+  <form th:action="@{/profiles/{id}(id=${profile.id})}" method="post">
+    <p><label>Name <input name="name" required th:value="${profile.name}"></label></p>
+
+    <fieldset>
+      <legend>Allergies</legend>
+      <label th:each="a : ${allAllergens}">
+        <input type="checkbox" name="allergies" th:value="${a.name()}" th:checked="${allergies.contains(a)}">
+        <span th:text="${a.displayName()}">allergen</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Diets</legend>
+      <label th:each="d : ${allDiets}" th:title="${d.description()}">
+        <input type="checkbox" name="diets" th:value="${d.name()}" th:checked="${diets.contains(d)}">
+        <span th:text="${#strings.replace(#strings.toLowerCase(d.name()), '_', ' ')}">diet</span>
+      </label>
+      <p><small>Kosher and halal are saved but can't be checked yet (no certification data).</small></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dislikes</legend>
+      <label>Ingredients (comma-separated)
+        <input name="dislikes" size="50" th:value="${dislikes}" placeholder="cilantro, olives"></label>
+    </fieldset>
+
+    <button type="submit">Save</button>
+  </form>
+
+  <h2>Delete profile</h2>
+  <form th:action="@{/profiles/{id}/delete(id=${profile.id})}" method="post"
+        onsubmit="return confirm('Delete this profile and its whole pantry?');">
+    <button type="submit">Delete</button>
+  </form>
+</body>
+</html>
