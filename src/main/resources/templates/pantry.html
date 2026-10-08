@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${profile.name} + ' · Pantry'">Pantry</title>
+  <style>
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid #ccc; padding: 4px 8px; vertical-align: top; }
+    .pass { color: #176d2b; } .fail { color: #a11; white-space: pre-line; }
+    .flash { background: #eef; padding: 6px 10px; }
+    .warn  { background: #fee; padding: 6px 10px; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <p><a th:href="@{/profiles/{id}(id=${profile.id})}">← profile</a> · <a th:href="@{/}">all profiles</a></p>
+  <h1 th:text="${profile.name} + '’s pantry'">Pantry</h1>
+
+  <!-- One-shot messages from the last POST (flash attributes) -->
+  <p class="flash" th:if="${message}" th:text="${message}"></p>
+  <p class="warn" th:if="${notFound}">
+    Barcode <strong th:text="${notFound}"></strong> isn’t in Open Food Facts.
+    Add it by hand below — the barcode is already filled in.
+  </p>
+
+  <h2>Scan a barcode</h2>
+  <form th:action="@{/profiles/{id}/pantry/scan(id=${profile.id})}" method="post">
+    <label>Barcode <input name="barcode" required inputmode="numeric" placeholder="3017620422003"></label>
+    <button type="submit">Look up</button>
+  </form>
+
+  <h2>Add by hand</h2>
+  <form th:action="@{/profiles/{id}/pantry(id=${profile.id})}" method="post">
+    <label>Name <input name="name" required></label>
+    <label>Barcode <input name="barcode" th:value="${notFound}"></label><br>
+    <label>Ingredients (comma-separated)
+      <input name="ingredients" size="50" placeholder="wheat flour, sugar, butter"></label><br>
+    <label>Quantity <input name="quantity" type="number" step="any" min="0" value="1"></label>
+    <label>Unit
+      <select name="unit">
+        <option>count</option><option>g</option><option>ml</option>
+      </select>
+    </label>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2>Items</h2>
+  <p th:if="${items.isEmpty()}">Nothing here yet.</p>
+  <table th:unless="${items.isEmpty()}">
+    <tr><th>Name</th><th>Allergens</th><th>Safety</th><th>Quantity</th><th></th></tr>
+    <tr th:each="item : ${items}">
+      <td>
+        <span th:text="${item.name}">name</span>
+        <br><small th:if="${item.barcode}" th:text="${item.barcode}"></small>
+      </td>
+      <td th:text="${#strings.listJoin(item.declaredAllergens, ', ')}"></td>
+
+      <!-- verdicts is Map<Long, SafetyVerdict>; summary() is PASS / FAIL + reasons -->
+      <td th:with="v=${verdicts[item.id]}"
+          th:classappend="${v.passed()} ? 'pass' : 'fail'"
+          th:text="${v.summary()}"></td>
+
+      <td>
+        <!-- "Update quantity": quantity + unit only; name/ingredients are
+             fixed — remove and re-add to change those -->
+        <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/quantity(p=${profile.id},i=${item.id})}" method="post">
+          <input name="quantity" type="number" step="any" min="0" th:value="${item.quantity}" style="width:5em">
+          <select name="unit">
+            <option th:selected="${item.unit == 'count'}">count</option>
+            <option th:selected="${item.unit == 'g'}">g</option>
+            <option th:selected="${item.unit == 'ml'}">ml</option>
+          </select>
+          <button type="submit">Update quantity</button>
+        </form>
+      </td>
+      <td>
+        <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/delete(p=${profile.id},i=${item.id})}" method="post">
+          <button type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -101,6 +101,21 @@ public class PantryItemRepository {
                 .optional();
     }
 
+    /**
+     * Finds a pantry item by its ID and the ID of its owner.
+     */
+    public Optional<PantryItem> findByIdAndUser(long id, long userProfileId) {
+
+        String sql = "SELECT " + COLUMNS + "  FROM pantry_item"
+                        + " WHERE id = :id AND user_profile_id = :owner";
+
+        return jdbc.sql(sql)
+                    .param("id", id)
+                    .param("owner", userProfileId)
+                    .query(rowMapper())
+                    .optional();
+    }
+
     // One user's pantry, oldest first. Uses pantry_item_user_profile_id_idx.
     public List<PantryItem> findByUser(long userProfileId) {
         return jdbc.sql("SELECT " + COLUMNS

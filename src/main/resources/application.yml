@@ -21,6 +21,9 @@ spring:
 
 server:
   port: ${PORT:8080}
+  servlet:
+    session:
+      tracking-modes: cookie   # never put jsessionid in URLs
 
 # Open Food Facts. User-Agent is required — OFF rejects anonymous clients.
 openfoodfacts:

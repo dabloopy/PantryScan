@@ -39,6 +39,14 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
         
+        <!-- Server-rendered HTML for Milestone 1. Templates in
+             src/main/resources/templates/*.html get the Model from a
+             @Controller. Planned swap to REST + static JS later. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
