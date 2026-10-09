@@ -8,6 +8,7 @@ a card belongs in.
 """
 
 import os
+import re
 import sys
 import time
 import requests
@@ -74,31 +75,60 @@ def ref_marker(repo_full_name, kind, number):
     return f"github-ref: {repo_full_name}#{kind}{number}"
 
 
+# Trello caps card descriptions at 16384 characters. Leave some headroom
+# and always keep the URL + marker at the end so the card can be found again.
+MAX_DESC = 16000
+
+_MARKER_RE = re.compile(r"github-ref: (\S+?#(?:issue|pr)\d+)(?!\d)")
+_card_cache = {}  # board_id -> {marker: card}
+
+
+def build_desc(body, html_url, marker):
+    tail = f"\n\n{html_url}\n\n<!-- {marker} -->"
+    body = body or ""
+    room = MAX_DESC - len(tail)
+    if len(body) > room:
+        body = body[: room - 20] + "\n\n...(truncated)"
+    return body + tail
+
+
+def _board_cards(board_id):
+    """Every card on the board (archived included), indexed by its
+    github-ref marker. Fetched once per run instead of using Trello's
+    search, which lags behind new cards and can match #issue1 to
+    #issue12."""
+    if board_id not in _card_cache:
+        resp = _request_with_retry(
+            "GET",
+            f"{TRELLO_API}/boards/{board_id}/cards/all",
+            params={**trello_auth_params(), "fields": "id,idList,name,desc,closed"},
+        )
+        index = {}
+        for card in resp.json():
+            m = _MARKER_RE.search(card.get("desc") or "")
+            if m:
+                index.setdefault(f"github-ref: {m.group(1)}", card)
+        _card_cache[board_id] = index
+    return _card_cache[board_id]
+
+
 def find_card(board_id, marker):
-    """Search the whole board for a card containing this marker in its
-    description. Returns the card dict (with id, idList, name, desc) or
-    None."""
-    resp = _request_with_retry(
-        "GET",
-        f"{TRELLO_API}/search",
-        params={
-            **trello_auth_params(),
-            "query": f'"{marker}"',
-            "idBoards": board_id,
-            "modelTypes": "cards",
-            "card_fields": "id,idList,name,desc,closed",
-            "cards_limit": 1,
-        },
-    )
-    cards = resp.json().get("cards", [])
-    return cards[0] if cards else None
+    """Return the card whose description carries exactly this marker
+    (dict with id, idList, name, desc, closed), or None."""
+    return _board_cards(board_id).get(marker)
+
+
+def _remember(board_id, marker, card):
+    if board_id in _card_cache and card:
+        _card_cache[board_id][marker] = card
 
 
 def create_card(list_id, name, desc):
     resp = _request_with_retry(
         "POST",
         f"{TRELLO_API}/cards",
-        params={**trello_auth_params(), "idList": list_id, "name": name, "desc": desc},
+        params=trello_auth_params(),
+        data={"idList": list_id, "name": name, "desc": desc},
     )
     return resp.json()
 
@@ -107,7 +137,8 @@ def update_card(card_id, **fields):
     resp = _request_with_retry(
         "PUT",
         f"{TRELLO_API}/cards/{card_id}",
-        params={**trello_auth_params(), **fields},
+        params=trello_auth_params(),
+        data=fields,
     )
     return resp.json()
 
@@ -132,12 +163,13 @@ def sync_issue(repo_full_name, issue, lists, board_id):
     number = issue["number"]
     marker = ref_marker(repo_full_name, "issue", number)
     name = f"\U0001F41B #{number} {issue['title']}"
-    desc = f"{issue.get('body') or ''}\n\n{issue['html_url']}\n\n<!-- {marker} -->"
+    desc = build_desc(issue.get("body"), issue["html_url"], marker)
     target_list = desired_list_for_issue(issue, lists)
 
     existing = find_card(board_id, marker)
     if existing is None:
         card = create_card(target_list, name, desc)
+        _remember(board_id, marker, card)
         print(f"Created card for issue #{number} in list {target_list}")
         return card
 
@@ -151,7 +183,7 @@ def sync_issue(repo_full_name, issue, lists, board_id):
     if existing.get("closed") and issue["state"] != "closed":
         fields["closed"] = "false"
     if fields:
-        update_card(existing["id"], **fields)
+        _remember(board_id, marker, update_card(existing["id"], **fields))
         print(f"Updated card for issue #{number}: {fields}")
     else:
         print(f"Issue #{number} already in sync")
@@ -163,13 +195,13 @@ def sync_pr(repo_full_name, pr, lists, board_id):
     marker = ref_marker(repo_full_name, "pr", number)
     prefix = "\U0001F500"  # twisted arrows, for PRs
     name = f"{prefix} #{number} {pr['title']}"
-    body = pr.get("body") or ""
-    desc = f"{body}\n\n{pr['html_url']}\n\n<!-- {marker} -->"
+    desc = build_desc(pr.get("body"), pr["html_url"], marker)
     target_list = desired_list_for_pr(pr, lists)
 
     existing = find_card(board_id, marker)
     if existing is None:
         card = create_card(target_list, name, desc)
+        _remember(board_id, marker, card)
         print(f"Created card for PR #{number} in list {target_list}")
         return card
 
@@ -181,7 +213,7 @@ def sync_pr(repo_full_name, pr, lists, board_id):
     if existing["idList"] != target_list:
         fields["idList"] = target_list
     if fields:
-        update_card(existing["id"], **fields)
+        _remember(board_id, marker, update_card(existing["id"], **fields))
         print(f"Updated card for PR #{number}: {fields}")
     else:
         print(f"PR #{number} already in sync")
