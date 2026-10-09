@@ -5,9 +5,9 @@ import java.util.Objects;
 import java.util.Set;
 
 /*
-    UserProfile holds abstract type of restrictions to cross refrence
+    UserProfile holds abstract type of restrictions to cross reference
 
-  Mutablel functions:
+  Mutable functions:
     people add(Restriction restriction) and drop rules over time
 
  (every getter returns a copy --> nothing mutable escapes)
@@ -16,6 +16,9 @@ import java.util.Set;
 // Holds name and restrictions declared
 public class UserProfile {
 
+    // Database key. Null until the profile is first saved; the repository
+    // assigns it once and it never changes after that.
+    private Long id;
     private String name;
     private final Set<Restriction> restrictions = new HashSet<>();
     //setting the users profile to name
@@ -45,7 +48,23 @@ public class UserProfile {
         this.name = name.strip();
     }
 
+    /*
+     Called by the repository after INSERT (or when loading a row).
+     Guarded so an id can't be swapped out from under a saved profile.
+     */
+    public void assignId(long id) {
+        if (this.id != null && this.id != id) {
+            throw new IllegalStateException("profile already has id " + this.id);
+        }
+        this.id = id;
+    }
+
     // Requests:
+    //null means "not saved yet"
+    public Long getId() {
+        return id;
+    }
+
     //set too string so imutable
     public String getName() {
         return name;
@@ -59,14 +78,14 @@ public class UserProfile {
     //Rules violation for (hard) which will be excluded for users (alergic or strict diet)
     public Set<Restriction> getHardRestrictions() {
         Set<Restriction> hard = new HashSet<>();
-        //get restrrictions
+        //get restrictions
         for (Restriction r : restrictions) {
             //set them as hard restrictions (allergies or diets)
             if (r.isHard()) {
                 hard.add(r);
             }
         }
-        //give back a copy so it doesnt get modified
+        //give back a copy so it doesn't get modified
         return Set.copyOf(hard);
     }
 
@@ -84,8 +103,8 @@ public class UserProfile {
     }
 
 
-    /* items forbided from the pantry:
-        this is where the constraints will to check agianst pantry
+    /* items forbidden from the pantry:
+        this is where the constraints will to check against pantry
         checks -> if item is excluded from users(True if any hard restrictions are violated)
 
         We will use this to build the agents verdict on suggsesting food later

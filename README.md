@@ -1,59 +1,90 @@
 # PantryScan
 
-Ingredient-aware recipe recommendation agent. Scan or enter pantry items, get recipes filtered for allergies and dietary restrictions, with nutritional scoring and missing-ingredient analysis.
+Scan a product's barcode, see whether it's safe for you. PantryScan keeps a per-person pantry, pulls ingredient and allergen data from [Open Food Facts](https://world.openfoodfacts.org/), checks every item against that person's allergies, diet and dislikes, and scores it with Nutri-Score. Milestone 2 adds recipe recommendations from the pantry; Milestone 3 adds an AI agent on top.
+
+**Milestone 1 (this release):** profiles, pantry, barcode lookup, safety verdicts, Nutri-Score. No AI involved yet — the safety check is deterministic and testable.
 
 ## Stack
 
-Java 21 · Maven · Spring Boot 3.5 (Web, Data JPA, Actuator, Validation) · PostgreSQL 16 via Docker Compose · Flyway (migrations) · JUnit 5 + Testcontainers · GitHub Actions
+Java 21 · Maven · Spring Boot 3.5 (Web, JDBC, Thymeleaf, Actuator, Validation) · PostgreSQL 16 via Docker Compose · Flyway · JUnit 5 + Testcontainers + MockMvc · GitHub Actions
+
+No ORM. Repositories are hand-written SQL through `JdbcClient`; Flyway alone owns the schema.
 
 ## Prerequisites
 
-- JDK 21 or newer — `java -version`. Any vendor. Homebrew: `brew install --cask temurin@21`
-- Maven 3.9+ — `mvn -v`. Homebrew: `brew install maven`. IntelliJ's bundled Maven also works.
-- Docker Desktop — for the database and the integration test.
+- JDK 21+ — `java -version`. Homebrew: `brew install --cask temurin@21`
+- Maven 3.9+ — `mvn -v`. Homebrew: `brew install maven`
+- Docker Desktop — for the database, the demo, and the integration tests
 
 ## Quick start
 
 ```bash
 git clone https://github.com/dabloopy/PantryScan.git
 cd PantryScan
-cp .env.example .env          # local settings; the defaults work as-is
-docker compose up -d          # start PostgreSQL
-mvn spring-boot:run
+cp .env.example .env          # defaults work as-is
+docker compose up -d          # PostgreSQL
+mvn spring-boot:run           # creates the tables on first start, then listens on :8080
 ```
 
-Then in another terminal: `curl localhost:8080/actuator/health` → `{"status":"UP", ... "db":{"status":"UP"} ...}`. That means the server is up *and* it reached the database.
+In a second terminal:
 
-Open http://localhost:8080/ for the web UI.
+```bash
+./scripts/demo-data.sh
+```
+
+That creates a profile that's allergic to milk and nut-free, scans a jar of Nutella (real Open Food Facts lookup), adds rice by hand, and prints the pantry URL. Open it: Nutella is **FAIL** (milk, tree nuts), rice is **PASS**.
+
+Health check: `curl localhost:8080/actuator/health` → `{"status":"UP", ... "db":{"status":"UP"}}`.
 
 ### If port 5432 is already in use
 
-A locally installed Postgres (Homebrew, Postgres.app) will be on 5432 and the app will connect to it instead of the container, failing with `role "pantryscan" does not exist`. Either stop the local one (`brew services stop postgresql@16`) or set `POSTGRES_PORT=5433` in `.env` and run `docker compose down && docker compose up -d`.
+A local Postgres (Homebrew, Postgres.app) will be on 5432 and the app will connect to it instead of the container, failing with `role "pantryscan" does not exist`. Stop the local one (`brew services stop postgresql@16`) or set `POSTGRES_PORT=5433` in `.env` and `docker compose down && docker compose up -d`.
+
+## Using it
+
+| Page | What it does |
+|---|---|
+| `/` | Pick a profile or create one |
+| `/profiles/{id}` | Allergies (the 14 EU-declared allergens), diets, comma-separated dislikes. Saved as a whole: untick to remove |
+| `/profiles/{id}/pantry` | Scan a barcode or add by hand; each item shows PASS/FAIL against that profile; change quantity/unit; remove |
+
+There is no login in Milestone 1 — the profile id in the URL is the user.
+
+**Unknown ≠ safe.** A scanned product with no ingredient list fails every hard restriction rather than passing silently. Hand-entered items with no ingredients currently do the same; softening that for manual items is Sprint 4 work.
 
 ## Configuration
 
-Every setting is read in this order: shell environment variable → `.env` file → built-in default in `application.yml`. See `.env.example` for the full list. `.env` is gitignored; never commit it. Spring loads it via `spring.config.import`; Docker Compose reads the same file, so the database and the app always agree.
+Every setting is read in this order: shell environment variable → `.env` → default in `application.yml`. See `.env.example`. `.env` is gitignored. Spring loads it via `spring.config.import`; Docker Compose reads the same file, so the database and the app always agree.
+
+Open Food Facts needs no key, but requires a `User-Agent`; ours is set in `application.yml` under `openfoodfacts.user-agent`.
 
 ## Project layout
 
 ```
-src/main/java/com/pantryscan/       application code
-  PantryScanApplication.java        entry point (@SpringBootApplication)
-src/main/resources/application.yml  datasource, JPA, Flyway, actuator settings
-src/main/resources/static/          static web UI (HTML/CSS/JS)
-src/main/resources/db/migration/    Flyway SQL migrations
-src/test/java/com/pantryscan/       JUnit 5 tests
-docker-compose.yml                  PostgreSQL service
-.github/workflows/ci.yml            CI: runs `mvn verify` on every PR
+src/main/java/com/pantryscan/
+  model/                 PantryItem, UserProfile, Recipe, Allergen, Restriction, SafetyVerdict...
+                         plain Java, no framework imports, all the domain rules
+  repository/            UserProfileRepository, PantryItemRepository — hand-written SQL
+  service/
+    openfoodfacts/       OpenFoodFactsClient + mapper: barcode → PantryItem
+    safety/              SafetyChecker: item or recipe × profile → verdict with reasons
+    nutrition/           NutritionalScorer with Nutri-Score 2023 behind ScoringStandard
+    profile/             UserProfileService: create/get/rename/updatePreferences/delete
+  web/                   ProfileController, PantryController (Thymeleaf, post-redirect-get)
+src/main/resources/
+  application.yml        datasource, Flyway, Open Food Facts, actuator
+  templates/             profiles.html, profile.html, pantry.html
+  db/migration/          Flyway SQL — V1 creates user_profile, pantry_item, recipe
+src/test/java/           mirrors main; see Tests
+scripts/demo-data.sh     seeds a demo profile + pantry through the real forms
+docs/architecture.md     layers, the dependency rule, how allergen checking works
+docker-compose.yml       PostgreSQL
+.github/workflows/       ci.yml (mvn verify on every PR), Trello sync
 ```
 
 ## Database
 
-Flyway owns the schema. To change it, add a file to `src/main/resources/db/migration/` named `V<n>__<description>.sql` (two underscores), e.g. `V1__create_pantry_item.sql`. It runs automatically on the next app start and is recorded in the `flyway_schema_history` table. Never edit a migration that has already been applied; add a new one.
-
-Hibernate runs with `ddl-auto: validate`: it checks entities against the tables at startup and never modifies the schema.
-
-Useful commands:
+Flyway owns the schema. To change it, add `src/main/resources/db/migration/V<n>__<description>.sql` (two underscores). It runs on the next app start and is recorded in `flyway_schema_history`. Never edit an applied migration; add a new one.
 
 ```bash
 docker compose exec db psql -U pantryscan -d pantryscan   # SQL shell
@@ -64,14 +95,22 @@ docker compose down -v                                    # stop, wipe data
 ## Tests
 
 ```bash
-mvn test      # runs everything, including the context-loads test (needs Docker)
-mvn verify    # tests + build the runnable jar (what CI runs)
+mvn test      # everything (needs Docker for the repository/service tests)
+mvn verify    # tests + runnable jar — what CI runs
 ```
 
-The context-loads test starts a throwaway PostgreSQL in Docker via Testcontainers, so it never touches your `docker compose` database.
+Three kinds: plain JUnit for the model, safety checker and Nutri-Score; `@WebMvcTest` for the controllers with services mocked; Testcontainers (throwaway Postgres, never your compose DB) for repositories and `UserProfileService`. `OpenFoodFactsClientTest` uses `MockRestServiceServer` with a real captured response, so the suite never hits the network.
 
 ## Workflow
 
 1. Branch from `staging`: `git checkout -b feat/<issue#>-short-name staging`
-2. Commit, push, open a PR into `staging`. CI must pass; the other teammate reviews.
-3. `staging` merges to `main` at milestone checkpoints.
+2. PR into `staging`. CI must pass; the other teammate reviews. Squash-merge.
+3. `staging` → `main` at milestone checkpoints, tagged.
+
+Start every branch from `staging`, not from a merged feature branch — squash merges make git think the old commits are still unmerged.
+
+## Credits
+
+Product data from [Open Food Facts](https://world.openfoodfacts.org/), © Open Food Facts contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Nutri-Score thresholds from the 2023 algorithm published by Santé publique France.
+
+Brian Lopez and Justin Wong · University of San Francisco, 2026
