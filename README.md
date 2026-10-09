@@ -109,6 +109,25 @@ Three kinds: plain JUnit for the model, safety checker and Nutri-Score; `@WebMvc
 
 Start every branch from `staging`, not from a merged feature branch — squash merges make git think the old commits are still unmerged.
 
+## AI-assisted development
+
+We used AI coding assistants (such as Claude Code) inside the repo. The assistant could suggest and write code, but we stayed in control: nothing was committed, pushed or deleted without our approval, major changes were proposed as a plan before any code was written, and we ran the tests ourselves.
+
+**What we used it for**
+- **Generating code** for one issue at a time, each on its own feature branch
+- **Generating tests**, including follow-up tests for edge cases we found while reviewing
+- **Refactoring**: reworking drafted code that didn't match our milestone requirements
+- **Explaining code**: asking about specific lines and edge cases we weren't sure of
+
+**Example of AI-assisted work:** the safety checker (PR #38), including the false-friend masks ("eggplant" isn't egg, "coconut milk" isn't milk).
+
+**How we reviewed and tested it (safety checker example)**
+1. **Read every diff** before committing.
+2. **Ran it ourselves**: the app and the tests. We checked that the tests asserted the right things, not just that they were green.
+3. **Questioned the results**: what if the ingredient list is empty? "Eggplant" vs. egg? Accented text? Could the same word formatted differently ("Jalapeño" vs. "jalapeno") be treated as two different ingredients?
+4. **Closed the gaps**: when an edge case had no test, we added one or had the coding assistant draft one, then ran the suite again.
+5. **Peer review and CI**: the other teammate reviewed every PR, and CI ran tests before anything merged.1
+
 ## Credits
 
 Product data from [Open Food Facts](https://world.openfoodfacts.org/), © Open Food Facts contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Nutri-Score thresholds from the 2023 algorithm published by Santé publique France.
