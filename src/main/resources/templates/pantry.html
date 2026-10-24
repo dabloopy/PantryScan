@@ -1,11 +1,11 @@
 <!doctype html>
 <!--/*
   Pantry page for one profile. The controller (PantryController.list) puts
-  four things in the Model and this template reads them:
-    profile   UserProfile               name + id, for the heading and URLs
-    items     List<PantryItem>          this user's pantry, oldest first
-    verdicts  Map<Long,SafetyVerdict>   item id -> PASS/FAIL against the profile
-    ratings   Map<Long,NutritionRating> item id -> Nutri-Score, or null if no data
+  two things in the Model and this template reads them:
+    profile   UserProfile          name + id, for the heading and URLs
+    entries   List<PantryEntry>    one per item, oldest first: the item, its
+                                   SafetyVerdict, and its NutritionRating
+                                   (null when there's no nutrition data)
   Plus two optional one-shot flash attributes from the last POST:
     message   "Added Nutella from Open Food Facts"
     notFound  the barcode that OFF didn't recognise
@@ -28,117 +28,115 @@
   </style>
 </head>
 <body>
-  <!--/*
-    @{...} is a link expression. {id} is a placeholder filled from the
-    (id=...) part, URL-encoded. Safer than string-building the href.
-  */-->
-  <p><a th:href="@{/profiles/{id}(id=${profile.id})}">← profile</a> · <a th:href="@{/}">all profiles</a></p>
-  <h1 th:text="${profile.name} + '’s pantry'">Pantry</h1>
+<!--/*
+  @{...} is a link expression. {id} is a placeholder filled from the
+  (id=...) part, URL-encoded. Safer than string-building the href.
+*/-->
+<p><a th:href="@{/profiles/{id}(id=${profile.id})}">← profile</a> · <a th:href="@{/}">all profiles</a></p>
+<h1 th:text="${profile.name} + '’s pantry'">Pantry</h1>
+
+<!--/*
+  th:if removes the whole element when the expression is false/null.
+  Flash attributes only exist on the request right after a redirect,
+  so these paragraphs appear once and vanish on refresh.
+*/-->
+<p class="flash" th:if="${message}" th:text="${message}"></p>
+<p class="warn" th:if="${notFound}">
+  Barcode <strong th:text="${notFound}"></strong> isn’t in Open Food Facts.
+  Add it by hand below — the barcode is already filled in.
+</p>
+
+<!--/*
+  Plain HTML forms. method="post" + the controller's "redirect:" return
+  gives post-redirect-get: refreshing the page never re-submits.
+  Input names (barcode, name, ...) must match the @RequestParam names.
+*/-->
+<h2>Scan a barcode</h2>
+<form th:action="@{/profiles/{id}/pantry/scan(id=${profile.id})}" method="post">
+  <label>Barcode <input name="barcode" required inputmode="numeric" placeholder="3017620422003"></label>
+  <button type="submit">Look up</button>
+</form>
+
+<h2>Add by hand</h2>
+<form th:action="@{/profiles/{id}/pantry(id=${profile.id})}" method="post">
+  <label>Name <input name="name" required></label>
+  <!--/* th:value pre-fills from the not-found flash; null -> empty field */-->
+  <label>Barcode <input name="barcode" th:value="${notFound}"></label><br>
+  <!--/* Optional: left blank, the service uses the name as the ingredient list */-->
+  <label>Ingredients (comma-separated)
+    <input name="ingredients" size="50" placeholder="wheat flour, sugar, butter"></label><br>
+  <label>Quantity <input name="quantity" type="number" step="any" min="0" value="1"></label>
+  <label>Unit
+    <select name="unit">
+      <option>count</option><option>g</option><option>ml</option>
+    </select>
+  </label>
+  <button type="submit">Add</button>
+</form>
+
+<h2>Items</h2>
+<!--/* th:unless is th:if negated. Exactly one of these two renders. */-->
+<p th:if="${entries.isEmpty()}">Nothing here yet.</p>
+<table th:unless="${entries.isEmpty()}">
+  <tr><th>Name</th><th>Allergens</th><th>Safety</th><th>Nutri-Score</th><th>Quantity</th><th></th></tr>
 
   <!--/*
-    th:if removes the whole element when the expression is false/null.
-    Flash attributes only exist on the request right after a redirect,
-    so these paragraphs appear once and vanish on refresh.
+    th:each repeats this <tr> once per PantryEntry, binding each to
+    "entry". th:with then names entry.item as "item" for the whole row,
+    so the cells can say item.name, item.id. ${item.name} calls getName();
+    ${entry.item} calls the record accessor item() -- Thymeleaf resolves both.
   */-->
-  <p class="flash" th:if="${message}" th:text="${message}"></p>
-  <p class="warn" th:if="${notFound}">
-    Barcode <strong th:text="${notFound}"></strong> isn’t in Open Food Facts.
-    Add it by hand below — the barcode is already filled in.
-  </p>
+  <tr th:each="entry : ${entries}" th:with="item=${entry.item}">
+    <td>
+      <span th:text="${item.name}">name</span>
+      <!--/* barcode is null for hand-entered items; th:if hides the line */-->
+      <br><small th:if="${item.barcode}" th:text="${item.barcode}"></small>
+    </td>
 
-  <!--/*
-    Plain HTML forms. method="post" + the controller's "redirect:" return
-    gives post-redirect-get: refreshing the page never re-submits.
-    Input names (barcode, name, ...) must match the @RequestParam names.
-  */-->
-  <h2>Scan a barcode</h2>
-  <form th:action="@{/profiles/{id}/pantry/scan(id=${profile.id})}" method="post">
-    <label>Barcode <input name="barcode" required inputmode="numeric" placeholder="3017620422003"></label>
-    <button type="submit">Look up</button>
-  </form>
-
-  <h2>Add by hand</h2>
-  <form th:action="@{/profiles/{id}/pantry(id=${profile.id})}" method="post">
-    <label>Name <input name="name" required></label>
-    <!--/* th:value pre-fills from the not-found flash; null -> empty field */-->
-    <label>Barcode <input name="barcode" th:value="${notFound}"></label><br>
-    <label>Ingredients (comma-separated)
-      <input name="ingredients" size="50" placeholder="wheat flour, sugar, butter"></label><br>
-    <label>Quantity <input name="quantity" type="number" step="any" min="0" value="1"></label>
-    <label>Unit
-      <select name="unit">
-        <option>count</option><option>g</option><option>ml</option>
-      </select>
-    </label>
-    <button type="submit">Add</button>
-  </form>
-
-  <h2>Items</h2>
-  <!--/* th:unless is th:if negated. Exactly one of these two renders. */-->
-  <p th:if="${items.isEmpty()}">Nothing here yet.</p>
-  <table th:unless="${items.isEmpty()}">
-    <tr><th>Name</th><th>Allergens</th><th>Safety</th><th>Nutri-Score</th><th>Quantity</th><th></th></tr>
+    <!--/* #strings is a built-in utility object; listJoin joins a collection */-->
+    <td th:text="${#strings.listJoin(item.declaredAllergens, ', ')}"></td>
 
     <!--/*
-      th:each repeats this <tr> once per element of items, binding each
-      to the local name "item". Inside, ${item.name} calls getName() --
-      Thymeleaf resolves "name" to the getter.
+      entry.verdict is the SafetyVerdict the service computed for this row.
+      passed() and summary() are called explicitly because they aren't getters.
+      th:classappend adds "pass" or "fail" (the ternary) without touching
+      any class already on the element.
+      white-space: pre-line in the CSS keeps summary()'s newlines.
     */-->
-    <tr th:each="item : ${items}">
-      <td>
-        <span th:text="${item.name}">name</span>
-        <!--/* barcode is null for hand-entered items; th:if hides the line */-->
-        <br><small th:if="${item.barcode}" th:text="${item.barcode}"></small>
-      </td>
+    <td th:classappend="${entry.verdict.passed()} ? 'pass' : 'fail'"
+        th:text="${entry.verdict.summary()}"></td>
 
-      <!--/* #strings is a built-in utility object; listJoin joins a collection */-->
-      <td th:text="${#strings.listJoin(item.declaredAllergens, ', ')}"></td>
+    <!--/*
+      entry.rating is null for items with no nutrition data (manual adds);
+      the ternary shows "—" then. grade is a char ('A'..'E'), points the raw score.
+    */-->
+    <td th:text="${entry.rating != null} ? ${entry.rating.grade()} + ' (' + ${entry.rating.points()} + ')' : '—'"></td>
 
+    <td>
       <!--/*
-        th:with declares a local variable for this element and its children.
-        verdicts[item.id] is Map.get(). v.passed() and v.summary() are the
-        SafetyVerdict methods -- called explicitly because they aren't getters.
-        th:classappend adds "pass" or "fail" (the ternary) without touching
-        any class already on the element.
-        white-space: pre-line in the CSS keeps summary()'s newlines.
+        "Update quantity": quantity + unit only; name/ingredients are
+        immutable on PantryItem -- remove and re-add to change those.
+        One form per row, so the POST carries exactly this item's values.
+        {p} and {i} are both filled from the (p=..., i=...) list.
       */-->
-      <td th:with="v=${verdicts[item.id]}"
-          th:classappend="${v.passed()} ? 'pass' : 'fail'"
-          th:text="${v.summary()}"></td>
-
-      <!--/*
-        ratings[item.id] is null for items with no nutrition data (manual
-        adds). th:with binds it; th:text with a ternary shows "—" then.
-        grade is a char ('A'..'E'), points is the raw score.
-      */-->
-      <td th:with="r=${ratings[item.id]}"
-          th:text="${r != null} ? ${r.grade()} + ' (' + ${r.points()} + ')' : '—'"></td>
-
-      <td>
-        <!--/*
-          "Update quantity": quantity + unit only; name/ingredients are
-          immutable on PantryItem -- remove and re-add to change those.
-          One form per row, so the POST carries exactly this item's values.
-          {p} and {i} are both filled from the (p=..., i=...) list.
-        */-->
-        <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/quantity(p=${profile.id},i=${item.id})}" method="post">
-          <input name="quantity" type="number" step="any" min="0" th:value="${item.quantity}" style="width:5em">
-          <!--/* th:selected marks the option matching the saved unit */-->
-          <select name="unit">
-            <option th:selected="${item.unit == 'count'}">count</option>
-            <option th:selected="${item.unit == 'g'}">g</option>
-            <option th:selected="${item.unit == 'ml'}">ml</option>
-          </select>
-          <button type="submit">Update quantity</button>
-        </form>
-      </td>
-      <td>
-        <!--/* Delete is a POST, never a GET link -- links get prefetched and crawled */-->
-        <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/delete(p=${profile.id},i=${item.id})}" method="post">
-          <button type="submit">Remove</button>
-        </form>
-      </td>
-    </tr>
-  </table>
+      <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/quantity(p=${profile.id},i=${item.id})}" method="post">
+        <input name="quantity" type="number" step="any" min="0" th:value="${item.quantity}" style="width:5em">
+        <!--/* th:selected marks the option matching the saved unit */-->
+        <select name="unit">
+          <option th:selected="${item.unit == 'count'}">count</option>
+          <option th:selected="${item.unit == 'g'}">g</option>
+          <option th:selected="${item.unit == 'ml'}">ml</option>
+        </select>
+        <button type="submit">Update quantity</button>
+      </form>
+    </td>
+    <td>
+      <!--/* Delete is a POST, never a GET link -- links get prefetched and crawled */-->
+      <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/delete(p=${profile.id},i=${item.id})}" method="post">
+        <button type="submit">Remove</button>
+      </form>
+    </td>
+  </tr>
+</table>
 </body>
 </html>

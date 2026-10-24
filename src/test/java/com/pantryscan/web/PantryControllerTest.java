@@ -1,35 +1,32 @@
 package com.pantryscan.web;
 
 import com.pantryscan.model.Allergen;
+import com.pantryscan.model.Nutrient;
 import com.pantryscan.model.NutritionFacts;
 import com.pantryscan.model.PantryItem;
 import com.pantryscan.model.Restriction;
 import com.pantryscan.model.UserProfile;
-import com.pantryscan.model.Nutrient;
-import com.pantryscan.service.nutrition.NutritionalScorer;
-import com.pantryscan.repository.PantryItemRepository;
-import com.pantryscan.repository.UserProfileRepository;
-import com.pantryscan.service.openfoodfacts.OpenFoodFactsClient;
+import com.pantryscan.service.nutrition.NutritionRating;
+import com.pantryscan.service.pantry.PantryEntry;
+import com.pantryscan.service.pantry.PantryItemNotFoundException;
+import com.pantryscan.service.pantry.PantryService;
+import com.pantryscan.service.pantry.PantryView;
+import com.pantryscan.service.profile.ProfileNotFoundException;
 import com.pantryscan.service.safety.SafetyChecker;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import java.util.Map;
+import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -40,188 +37,168 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /*
- Tests PantryController through fake HTTP requests, without a server.
-
- @WebMvcTest(PantryController.class) boots only the web slice of Spring:
- this one controller, the Thymeleaf engine, and MockMvc. No DataSource, no
- Flyway, no Docker. Anything the controller needs injected has to be
- provided here -- that's what the @MockitoBean fields are for.
-
-  @Import({SafetyChecker.class, NutritionalScorer.class}) pulls in the REAL
- checker and scorer. Both are pure logic with no dependencies, and PASS/FAIL
- and the Nutri-Score grade are the point of the page, so mocking them would
- test nothing.
-
- Pattern in every test: arrange (stub the mocks with when(...)), act
- (mvc.perform(...)), assert (andExpect on the response, verify on the mocks).
+ @WebMvcTest loads only the web layer: this controller, Thymeleaf, and
+ MockMvc. The controller's one dependency, PantryService, is a Mockito mock,
+ so these tests check HTTP translation only: params reach the service, the
+ page renders what the service returns, and every POST redirects with the
+ right flash message. The service's own logic is covered in PantryServiceTest.
  */
 @WebMvcTest(PantryController.class)
-@Import({SafetyChecker.class, NutritionalScorer.class})
 class PantryControllerTest {
 
-    @Autowired MockMvc mvc;                          // fake HTTP client
-    @MockitoBean UserProfileRepository profiles;     // Mockito mocks replace the
-    @MockitoBean PantryItemRepository items;         // real beans in the context
-    @MockitoBean OpenFoodFactsClient openFoodFacts;
+    @Autowired MockMvc mvc;
 
-    private UserProfile brian;
+    @MockitoBean PantryService pantry;
 
-    // Runs before every test. Brian (id 1) exists and is allergic to milk.
-    // A Mockito mock returns null/empty for anything not stubbed, so
-    // profiles.findById(anythingElse) is Optional.empty() by default.
-    @BeforeEach
-    void profileExists() {
-        brian = new UserProfile("Brian");
-        brian.assignId(1);
-        brian.add(Restriction.allergy(Allergen.MILK));
-        when(profiles.findById(1)).thenReturn(Optional.of(brian));
+    // --- fixtures ---
+
+    private static UserProfile brian() {
+        UserProfile p = new UserProfile("Brian");
+        p.assignId(1L);
+        p.add(Restriction.allergy(Allergen.MILK));
+        return p;
     }
 
-    // Builds a saved-looking item. Its own name is its ingredient list so
-    // the safety checker has text to scan. id 0 = "not saved yet".
-    private static PantryItem item(long id, String name, Set<Allergen> allergens) {
-        PantryItem i = new PantryItem(name, null, List.of(name.toLowerCase()), allergens,
-                NutritionFacts.empty(), 1, "count");
-        i.assignId(id);
-        return i;
-    }
-
-    // GET /profiles/1/pantry renders both items, and Butter (declares MILK)
-    // shows FAIL because Brian is allergic. Proves the template, the
-    // verdicts map, and the real SafetyChecker are wired together.
-    @Test
-    void listShowsItemsWithVerdicts() throws Exception {
-        when(items.findByUser(1)).thenReturn(List.of(
-                item(10, "Rice", Set.of()),
-                item(11, "Butter", Set.of(Allergen.MILK))));
-
-        mvc.perform(get("/profiles/1/pantry"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Rice")))
-                .andExpect(content().string(containsString("Butter")))
-                .andExpect(content().string(containsString("FAIL")));
-    }
-
-    // Same page, with one item carrying real nutrition data. Nutella's
-    // per-100g values put it at Nutri-Score E; Rice has NutritionFacts.empty()
-    // so its cell shows a dash. Proves the real NutritionalScorer is wired in.
-    @Test
-    void listShowsItemsWithVerdictsAndNutriScore() throws Exception {
-        PantryItem nutella = new PantryItem("Nutella", null, List.of("sugar", "hazelnuts"),
-                Set.of(Allergen.MILK), new NutritionFacts(Map.of(
+    private static PantryItem nutella() {
+        PantryItem item = PantryItem.builder("Nutella")
+                .barcode("3017620422003")
+                .ingredients("Sugar", "Palm oil", "Hazelnuts", "Skimmed milk powder")
+                .allergens(Allergen.MILK, Allergen.TREE_NUTS)
+                .nutrition(new NutritionFacts(Map.of(
                         Nutrient.ENERGY_KCAL, 539.0, Nutrient.SUGARS, 56.3,
-                        Nutrient.SATURATED_FAT, 10.6, Nutrient.SALT, 0.107)),
-                1, "count");
-        nutella.assignId(11);
-        when(items.findByUser(1)).thenReturn(List.of(item(10, "Rice", Set.of()), nutella));
+                        Nutrient.SATURATED_FAT, 10.6, Nutrient.SALT, 0.107)))
+                .quantity(400, "g")
+                .build();
+        item.assignId(10L);
+        return item;
+    }
+
+    private static PantryItem rice() {
+        PantryItem item = PantryItem.builder("Jasmine rice").ingredients("Rice").quantity(1, "kg").build();
+        item.assignId(11L);
+        return item;
+    }
+
+    // A view as the real service would build it: real verdicts, one rating.
+    private static PantryView view() {
+        UserProfile brian = brian();
+        SafetyChecker checker = new SafetyChecker();
+        return new PantryView(brian, List.of(
+                new PantryEntry(nutella(), checker.check(nutella(), brian),
+                        new NutritionRating("Nutri-Score 2023", 31, 'E')),
+                new PantryEntry(rice(), checker.check(rice(), brian), null)));
+    }
+
+    // --- GET ---
+
+    @Test
+    void listRendersVerdictAndNutriScorePerItem() throws Exception {
+        when(pantry.view(1L)).thenReturn(view());
 
         mvc.perform(get("/profiles/1/pantry"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("FAIL")))   // Nutella: milk
-                .andExpect(content().string(containsString("E (")))    // Nutella: Nutri-Score E
-                .andExpect(content().string(containsString("—")));     // Rice: no nutrition data
+                .andExpect(content().string(containsString("Nutella")))
+                .andExpect(content().string(containsString("label declares milk")))
+                .andExpect(content().string(containsString("E (31)")))
+                .andExpect(content().string(containsString("Jasmine rice")))
+                .andExpect(content().string(containsString("PASS")))
+                .andExpect(content().string(containsString("—")));   // no rating -> dash
     }
 
-    // Scan a barcode OFF knows -> item saved for Brian, redirect back,
-    // flash message names the product.
     @Test
-    void scanFoundSavesAndRedirects() throws Exception {
-        PantryItem nutella = item(0, "Nutella", Set.of(Allergen.MILK));
-        when(openFoodFacts.lookup("3017620422003")).thenReturn(Optional.of(nutella));
-        // save() returns whatever it was given (argument index 1 = the item)
-        when(items.save(eq(1L), any())).thenAnswer(inv -> inv.getArgument(1));
+    void listOfEmptyPantryShowsPlaceholder() throws Exception {
+        when(pantry.view(1L)).thenReturn(new PantryView(brian(), List.of()));
 
-        mvc.perform(post("/profiles/1/pantry/scan").param("barcode", "3017620422003"))
-                .andExpect(redirectedUrl("/profiles/1/pantry"))
-                .andExpect(flash().attribute("message", containsString("Nutella")));
-
-        verify(items).save(1L, nutella);   // and it was saved under Brian's id
+        mvc.perform(get("/profiles/1/pantry"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nothing here yet")));
     }
 
-    // Scan a barcode OFF doesn't know -> nothing saved, redirect back,
-    // the barcode rides along as "notFound" so the manual form pre-fills.
-    @Test
-    void scanNotFoundRedirectsWithBarcodeForManualForm() throws Exception {
-        when(openFoodFacts.lookup("000")).thenReturn(Optional.empty());
-
-        mvc.perform(post("/profiles/1/pantry/scan").param("barcode", "000"))
-                .andExpect(redirectedUrl("/profiles/1/pantry"))
-                .andExpect(flash().attribute("notFound", "000"));
-
-        verify(items, never()).save(any(Long.class), any());
-    }
-
-    // Manual add: the controller builds the PantryItem from form fields.
-    // ArgumentCaptor grabs the object that reached save() so we can check
-    // every field, including the messy ingredient string being cleaned up.
-    @Test
-    void manualAddSplitsIngredientsAndSaves() throws Exception {
-        when(items.save(eq(1L), any())).thenAnswer(inv -> inv.getArgument(1));
-
-        mvc.perform(post("/profiles/1/pantry")
-                        .param("name", "Granola")
-                        .param("ingredients", "oats, honey,, almonds ")
-                        .param("quantity", "350")
-                        .param("unit", "g"))
-                .andExpect(redirectedUrl("/profiles/1/pantry"));
-
-        ArgumentCaptor<PantryItem> saved = ArgumentCaptor.forClass(PantryItem.class);
-        verify(items).save(eq(1L), saved.capture());
-        assertThat(saved.getValue().getName()).isEqualTo("Granola");
-        assertThat(saved.getValue().getIngredients()).containsExactly("oats", "honey", "almonds");
-        assertThat(saved.getValue().getQuantity()).isEqualTo(350);
-        assertThat(saved.getValue().getUnit()).isEqualTo("g");
-        assertThat(saved.getValue().getDeclaredAllergens()).isEmpty();
-        assertThat(saved.getValue().getBarcode()).isNull();   // blank field -> NULL, not ""
-    }
-
-    // Quantity/unit update rebuilds the item with the SAME id, so the
-    // repository UPDATEs the existing row instead of INSERTing a new one.
-    @Test
-    void updateQuantityKeepsIdAndChangesUnit() throws Exception {
-        PantryItem rice = item(10, "Rice", Set.of());
-        when(items.findByIdAndUser(10, 1)).thenReturn(Optional.of(rice));
-        when(items.save(eq(1L), any())).thenAnswer(inv -> inv.getArgument(1));
-
-        mvc.perform(post("/profiles/1/pantry/10/quantity")
-                        .param("quantity", "500").param("unit", "g"))
-                .andExpect(redirectedUrl("/profiles/1/pantry"));
-
-        ArgumentCaptor<PantryItem> saved = ArgumentCaptor.forClass(PantryItem.class);
-        verify(items).save(eq(1L), saved.capture());
-        assertThat(saved.getValue().getId()).isEqualTo(10);
-        assertThat(saved.getValue().getQuantity()).isEqualTo(500);
-        assertThat(saved.getValue().getUnit()).isEqualTo("g");
-    }
-
-    // Delete your own item: redirect + message + deleteById called.
-    @Test
-    void deleteRemovesOwnItem() throws Exception {
-        PantryItem rice = item(10, "Rice", Set.of());
-        when(items.findByIdAndUser(10, 1)).thenReturn(Optional.of(rice));
-
-        mvc.perform(post("/profiles/1/pantry/10/delete"))
-                .andExpect(redirectedUrl("/profiles/1/pantry"))
-                .andExpect(flash().attribute("message", containsString("Rice")));
-
-        verify(items).deleteById(10);
-    }
-
-    // Delete someone else's item: findByIdAndUser(10, 2) isn't stubbed, so
-    // the mock returns Optional.empty() -- exactly what the real owner-scoped
-    // query does. Controller turns that into 404 and never calls delete.
-    @Test
-    void deleteOfAnotherUsersItemIs404() throws Exception {
-        mvc.perform(post("/profiles/2/pantry/10/delete"))
-                .andExpect(status().isNotFound());
-
-        verify(items, never()).deleteById(any(Long.class));
-    }
-
-    // Unknown profile id -> 404 (ResponseStatusException in loadProfile).
     @Test
     void unknownProfileIs404() throws Exception {
-        when(profiles.findById(99)).thenReturn(Optional.empty());
+        // @ResponseStatus(NOT_FOUND) on the exception does the mapping; no code in the controller.
+        when(pantry.view(99L)).thenThrow(new ProfileNotFoundException(99L));
+
         mvc.perform(get("/profiles/99/pantry")).andExpect(status().isNotFound());
+    }
+
+    // --- scan ---
+
+    @Test
+    void scanFoundRedirectsWithMessage() throws Exception {
+        when(pantry.scan(1L, "3017620422003")).thenReturn(Optional.of(nutella()));
+
+        mvc.perform(post("/profiles/1/pantry/scan").param("barcode", "3017620422003"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/profiles/1/pantry"))
+                .andExpect(flash().attribute("message", "Added Nutella from Open Food Facts"));
+    }
+
+    @Test
+    void scanNotFoundHandsBarcodeToManualForm() throws Exception {
+        when(pantry.scan(1L, " 000 ")).thenReturn(Optional.empty());
+
+        mvc.perform(post("/profiles/1/pantry/scan").param("barcode", " 000 "))
+                .andExpect(redirectedUrl("/profiles/1/pantry"))
+                .andExpect(flash().attribute("notFound", "000"))
+                .andExpect(flash().attributeCount(1));
+    }
+
+    // --- manual add ---
+
+    @Test
+    void manualAddPassesFormFieldsToService() throws Exception {
+        when(pantry.addManually(anyLong(), anyString(), anyString(), anyString(), anyDouble(), anyString()))
+                .thenReturn(rice());
+
+        mvc.perform(post("/profiles/1/pantry")
+                        .param("name", "Jasmine rice")
+                        .param("ingredients", "rice")
+                        .param("quantity", "2")
+                        .param("unit", "kg"))
+                .andExpect(redirectedUrl("/profiles/1/pantry"))
+                .andExpect(flash().attribute("message", "Added Jasmine rice"));
+
+        // barcode defaults to "" when the field is absent; the service turns that into null
+        verify(pantry).addManually(1L, "Jasmine rice", "", "rice", 2.0, "kg");
+    }
+
+    @Test
+    void manualAddDefaultsQuantityAndUnit() throws Exception {
+        when(pantry.addManually(anyLong(), anyString(), anyString(), anyString(), anyDouble(), anyString()))
+                .thenReturn(rice());
+
+        mvc.perform(post("/profiles/1/pantry").param("name", "Rice"))
+                .andExpect(status().is3xxRedirection());
+
+        verify(pantry).addManually(1L, "Rice", "", "", 1.0, "count");
+    }
+
+    // --- quantity / delete ---
+
+    @Test
+    void updateQuantityRedirectsWithMessage() throws Exception {
+        PantryItem updated = PantryItem.builder("Nutella").ingredients("Sugar").quantity(200, "g").build();
+        when(pantry.updateQuantity(1L, 10L, 200.0, "g")).thenReturn(updated);
+
+        mvc.perform(post("/profiles/1/pantry/10/quantity").param("quantity", "200").param("unit", "g"))
+                .andExpect(redirectedUrl("/profiles/1/pantry"))
+                .andExpect(flash().attribute("message", "Updated Nutella to 200.0 g"));
+    }
+
+    @Test
+    void deleteRedirectsWithMessage() throws Exception {
+        when(pantry.delete(1L, 11L)).thenReturn(rice());
+
+        mvc.perform(post("/profiles/1/pantry/11/delete"))
+                .andExpect(redirectedUrl("/profiles/1/pantry"))
+                .andExpect(flash().attribute("message", "Removed Jasmine rice"));
+    }
+
+    @Test
+    void deleteOfAnotherUsersItemIs404() throws Exception {
+        when(pantry.delete(1L, 10L)).thenThrow(new PantryItemNotFoundException(1L, 10L));
+
+        mvc.perform(post("/profiles/1/pantry/10/delete")).andExpect(status().isNotFound());
     }
 }
