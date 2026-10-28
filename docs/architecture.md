@@ -7,9 +7,10 @@ Describes the code as it is, not as planned.
 
 ```
  ┌─────────────────────────────────────────────────────────────┐
- │  web           ProfileController, PantryController          │  HTTP in, HTML out.
- │                Thymeleaf templates                          │  No rules live here.
- ├─────────────────────────────────────────────────────────────┤
+ │  web           ProfileController, PantryController          │  HTTP in, HTML out
+ │                Thymeleaf templates                          │  (Thymeleaf) or JSON out
+ │                web.api: PantryApiController,                │  (/api). No rules
+ │                ApiExceptionHandler, response records        │  live here. ├─────────────────────────────────────────────────────────────┤
  │  service       UserProfileService, PantryService            │  Use cases. Orchestrates
  │                SafetyChecker                                │  model + repository +
  │                NutritionalScorer (Nutri-Score)              │  external clients.
@@ -93,7 +94,15 @@ No ORM. `JdbcClient` + Jackson for the JSONB columns. Flyway is the only thing t
 
 Server-rendered Thymeleaf, three templates, post-redirect-get everywhere, flash attributes for one-shot messages. No login: the profile id in the URL is the user. Unknown ids are 404s: `ProfileNotFoundException` and `PantryItemNotFoundException` both carry `@ResponseStatus(NOT_FOUND)`, so no controller catches anything.
 
-Chosen for Milestone 1 because it was the fastest route to "someone outside the team can use it". The plan is REST endpoints (`@RestController`, JSON) with a static HTML + `fetch()` front end, so the Milestone 3 agent and any mobile client speak the same API the pages do.
+Two web styles coexist during Sprints 4–6. `web` holds the Thymeleaf pages from
+Milestone 1. `web.api` holds `@RestController`s returning JSON: `/api/profiles/{id}/pantry`
+is the first. Every `/api` error has one shape, `{"status": 404, "message": "..."}`,
+produced by `ApiExceptionHandler`, a `@RestControllerAdvice` scoped with
+`basePackageClasses` to `web.api` only, so the Thymeleaf controllers keep Boot's default
+error page. Response bodies are records in `web.api.response` built from service results;
+domain objects never go on the wire. `static/api.js` is the one fetch wrapper the pages use;
+it throws an `Error` carrying the server's message on any non-2xx. New pages (recipes,
+agent) are built on this API; the pantry and profile pages are converted last, after which the advice scope and the Thymeleaf dependency both go.
 
 ## Testing strategy
 
@@ -101,14 +110,15 @@ Chosen for Milestone 1 because it was the fastest route to "someone outside the 
 |---|---|---|
 | model, safety, nutrition | plain JUnit | nothing |
 | web | `@WebMvcTest`, services mocked, real Thymeleaf rendering | nothing |
+| `web.api` | `@WebMvcTest` + `jsonPath`; the advice is picked up by the slice automatically | nothing |
 | `PantryService` | plain Mockito: repositories and HTTP client mocked, `SafetyChecker` and `NutritionalScorer` real | nothing |
 | repository, `UserProfileService` | `@JdbcTest` + Testcontainers, rolled-back transactions | Docker |
 | Open Food Facts client | `@RestClientTest` + `MockRestServiceServer` with a captured real response | nothing |
 
-`mvn verify` runs all of it; CI runs `mvn verify` on every PR. 161 tests after Sprint 4's `PantryService` PR (150 at M1).
+`mvn verify` runs all of it; CI runs `mvn verify` on every PR. 165 tests after Sprint 4's `PantryService` and API groundwork PRs (150 at M1).
 
 ## What's next
 
-- **Sprint 4** — `PantryService` ✓, hand-entered items ✓; remaining: traces V2, atomic profile save, `sameFood` whole-word, `container_name`, then REST + JS.
+- **Sprint 4** — `PantryService` ✓, hand-entered items ✓, API groundwork ✓; remaining: traces V2, atomic profile save, `sameFood` whole-word, `container_name`. REST + JS conversion of the existing pages.
 - **Milestone 2** — recipes from Spoonacular into the `recipe` table; "what can I make from my pantry" with missing-ingredient analysis; `SafetyChecker.check(recipe, profile, pantry)` already exists for it.
 - **Milestone 3** — an agent that plans meals under the same deterministic safety check. The agent proposes; `SafetyChecker` disposes.

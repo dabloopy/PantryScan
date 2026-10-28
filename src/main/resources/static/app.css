@@ -1,0 +1,9 @@
+/* Shared by every static page. Keep it small; this is a course project, not a design system. */
+body  { font: 15px/1.4 system-ui, sans-serif; margin: 1.5rem; max-width: 60rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 4px 8px; vertical-align: top; }
+.pass { color: #176d2b; }
+.fail { color: #a11; white-space: pre-line; }
+.flash { background: #eef; padding: 6px 10px; }
+.warn  { background: #fee; padding: 6px 10px; }
+.muted { color: #666; }
