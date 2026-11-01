@@ -30,6 +30,12 @@ openfoodfacts:
   base-url: https://world.openfoodfacts.org
   user-agent: PantryScan/0.1 (https://github.com/dabloopy/PantryScan)
 
+# Spoonacular recipes. Put SPOONACULAR_API_KEY=... in .env (never commit it).
+# A blank key is fine at startup; recipe searches return 502 until it's set.
+spoonacular:
+  base-url: https://api.spoonacular.com
+  api-key: ${SPOONACULAR_API_KEY:}
+
 management:
   endpoints:
     web:
