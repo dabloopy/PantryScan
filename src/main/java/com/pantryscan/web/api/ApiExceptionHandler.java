@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.pantryscan.service.agent.AgentException;
 
 
 /**
@@ -41,6 +42,13 @@ public class ApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> badRequest(IllegalArgumentException e) {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    // The agent is down or unreachable, so we can't fulfill the request.
+    @ExceptionHandler(AgentException.class)
+    public ResponseEntity<ApiError> agentUnavailable(AgentException e) {
+        log.warn("agent call failed: {}", e.getMessage());
+        return error(HttpStatus.BAD_GATEWAY, "agent is unavailable: " + e.getMessage());
     }
 
     // Anything else is a bug or an outage: log it, don't leak it.
