@@ -54,4 +54,89 @@ class RecipeAgentTest {
         assertTrue(RecipeAgent.SYSTEM_PROMPT.contains("JSON only"));
         assertTrue(RecipeAgent.SYSTEM_PROMPT.contains("Never invent recipes"));
     }
+    
+    private static final String GOOD_REPLY = """
+            {"suggestions":[
+              {"recipeId":101,"reason":"Uses what you have.",
+               "substitutions":[{"missing":"butter","useInstead":"olive oil","note":"same fat role"}]},
+              {"recipeId":999,"reason":"Invented.","substitutions":[]}
+            ]}
+            """;
+
+    @Test
+    void keepsValidSuggestionsAndDropsInventedRecipe() {
+        RecipeAgent agent = new RecipeAgent((s, u) -> GOOD_REPLY, JSON);
+
+        AgentSuggestions out = agent.suggest(milkAllergicProfile(), pantry(),
+                List.of(recipe(101, "Omelette", List.of("eggs"), List.of("butter"))));
+
+        assertEquals(1, out.suggestions().size());
+        AgentSuggestions.Suggestion s = out.suggestions().get(0);
+        assertEquals(101, s.recipeId());
+        assertEquals("Omelette", s.title());
+        assertEquals("olive oil", s.substitutions().get(0).useInstead());
+        assertEquals(1, out.dropped().size());
+        assertTrue(out.dropped().get(0).contains("999"));
+    }
+
+    @Test
+    void dropsSubstituteThatBreaksAHardRestriction() {
+        String reply = """
+                {"suggestions":[{"recipeId":101,"reason":"ok",
+                 "substitutions":[{"missing":"cream","useInstead":"Milk","note":"close enough"}]}]}
+                """;
+        List<PantryItem> pantryWithMilk = new java.util.ArrayList<>(pantry());
+        pantryWithMilk.add(new PantryItem("Milk", null, List.of("Milk"), Set.of(Allergen.MILK),
+                NutritionFacts.empty(), 1, "l"));
+        RecipeAgent agent = new RecipeAgent((s, u) -> reply, JSON);
+
+        AgentSuggestions out = agent.suggest(milkAllergicProfile(), pantryWithMilk,
+                List.of(recipe(101, "Omelette", List.of("eggs"), List.of("cream"))));
+
+        assertTrue(out.suggestions().get(0).substitutions().isEmpty());   // suggestion kept, swap removed
+        assertEquals(1, out.dropped().size());
+        assertTrue(out.dropped().get(0).toLowerCase().contains("milk"));
+    }
+
+    @Test
+    void dropsSubstituteNotInPantry() {
+        String reply = """
+                {"suggestions":[{"recipeId":101,"reason":"ok",
+                 "substitutions":[{"missing":"butter","useInstead":"ghee","note":"n/a"}]}]}
+                """;
+        RecipeAgent agent = new RecipeAgent((s, u) -> reply, JSON);
+
+        AgentSuggestions out = agent.suggest(milkAllergicProfile(), pantry(),
+                List.of(recipe(101, "Omelette", List.of("eggs"), List.of("butter"))));
+
+        assertTrue(out.dropped().get(0).contains("not in the pantry"));
+    }
+
+    @Test
+    void toleratesCodeFences() {
+        String fenced = "```json\n" + GOOD_REPLY + "\n```";
+        RecipeAgent agent = new RecipeAgent((s, u) -> fenced, JSON);
+
+        AgentSuggestions out = agent.suggest(milkAllergicProfile(), pantry(),
+                List.of(recipe(101, "Omelette", List.of("eggs"), List.of("butter"))));
+
+        assertEquals(1, out.suggestions().size());
+    }
+
+    @Test
+    void malformedReplyIsAnAgentException() {
+        RecipeAgent agent = new RecipeAgent((s, u) -> "Sure! Here are some ideas:", JSON);
+
+        assertThrows(AgentException.class, () -> agent.suggest(milkAllergicProfile(), pantry(),
+                List.of(recipe(101, "Omelette", List.of("eggs"), List.of("butter")))));
+    }
+
+    @Test
+    void noCandidatesMeansNoCall() {
+        RecipeAgent agent = new RecipeAgent((s, u) -> { throw new AssertionError("must not be called"); }, JSON);
+
+        AgentSuggestions out = agent.suggest(milkAllergicProfile(), pantry(), List.of());
+
+        assertTrue(out.suggestions().isEmpty());
+    }
 }
