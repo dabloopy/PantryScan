@@ -1,0 +1,57 @@
+[
+  {
+    "id": 716429,
+    "title": "Fried Rice with Egg",
+    "image": "https://img.spoonacular.com/recipes/716429-556x370.jpg",
+    "imageType": "jpg",
+    "servings": 2,
+    "readyInMinutes": 20,
+    "sourceUrl": "https://example.com/fried-rice",
+    "vegetarian": true,
+    "vegan": false,
+    "glutenFree": true,
+    "dairyFree": true,
+    "extendedIngredients": [
+      {"id": 1123, "aisle": "Milk, Eggs, Other Dairy", "name": "egg", "original": "2 eggs", "amount": 2.0, "unit": ""},
+      {"id": 20444, "aisle": "Pasta and Rice", "name": "rice", "original": "2 cups cooked rice", "amount": 2.0, "unit": "cups"},
+      {"id": 11291, "aisle": "Produce", "name": "green onions", "original": "2 green onions, sliced", "amount": 2.0, "unit": ""}
+    ],
+    "analyzedInstructions": [
+      {
+        "name": "",
+        "steps": [
+          {"number": 1, "step": "Scramble the eggs in a hot pan and set aside."},
+          {"number": 2, "step": "Fry the rice until lightly crisp."},
+          {"number": 3, "step": "Stir the eggs and green onions into the rice."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": 642583,
+    "title": "Egg Drop Soup",
+    "image": "https://img.spoonacular.com/recipes/642583-556x370.jpg",
+    "imageType": "jpg",
+    "servings": 4,
+    "readyInMinutes": 15,
+    "sourceUrl": "https://example.com/egg-drop-soup",
+    "vegetarian": false,
+    "vegan": false,
+    "glutenFree": true,
+    "dairyFree": true,
+    "extendedIngredients": [
+      {"id": 1123, "aisle": "Milk, Eggs, Other Dairy", "name": "egg", "original": "2 eggs, beaten", "amount": 2.0, "unit": ""},
+      {"id": 6194, "aisle": "Canned and Jarred", "name": "chicken broth", "original": "4 cups chicken broth", "amount": 4.0, "unit": "cups"},
+      {"id": 11215, "aisle": "Produce", "name": "garlic", "original": "1 clove garlic", "amount": 1.0, "unit": "clove"}
+    ],
+    "analyzedInstructions": [
+      {
+        "name": "",
+        "steps": [
+          {"number": 1, "step": "Bring the broth and garlic to a simmer."},
+          {"number": 2, "step": "Slowly stir in the beaten eggs."}
+        ]
+      }
+    ]
+  }
+]
