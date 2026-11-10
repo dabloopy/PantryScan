@@ -8,9 +8,12 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /*
  Searches Spoonacular for recipes and fetches a recipe's details.
@@ -79,6 +82,35 @@ public class SpoonacularClient {
                 return Optional.empty();
             }
         });
+    }
+
+    /**
+     * Full recipes for several ids in ONE request (informationBulk), keyed by
+     * id. Ids Spoonacular doesn't know are simply absent from the map. No ids,
+     * no request.
+     * See https://spoonacular.com/food-api/docs#Get-Recipe-Information-Bulk
+     */
+    public Map<Long, RecipeDetails> getRecipes(List<Long> ids) {
+        Map<Long, RecipeDetails> out = new LinkedHashMap<>();
+        if (ids == null || ids.isEmpty()) {
+            return out;
+        }
+        String joinedIds = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
+        SpoonacularRecipeResponse[] response = call(() -> restClient.get()
+                .uri(uri -> uri.path("/recipes/informationBulk")
+                        .queryParam("ids", joinedIds)
+                        .queryParam("includeNutrition", false)
+                        .build())
+                .retrieve()
+                .body(SpoonacularRecipeResponse[].class));
+        if (response != null) {
+            for (SpoonacularRecipeResponse r : response) {
+                if (r != null) {
+                    out.put(r.id(), SpoonacularMapper.toDetails(r));
+                }
+            }
+        }
+        return out;
     }
 
     // Runs one request and turns every way it can fail into a SpoonacularException.

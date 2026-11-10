@@ -14,6 +14,7 @@ import org.springframework.web.client.RestClient;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
@@ -125,6 +126,38 @@ class SpoonacularClientTest {
 
         assertTrue(client.getRecipe(1).isEmpty());
         server.verify();
+    }
+
+    /** Several recipes, one request (informationBulk), keyed by id. */
+    @Test
+    void getRecipesFetchesAllIdsInOneRequest() throws IOException {
+        server.expect(requestTo(startsWith(BASE + "/recipes/informationBulk?")))
+                .andExpect(header("x-api-key", "test-key"))
+                .andExpect(queryParam("ids", "716429,642583"))
+                .andExpect(queryParam("includeNutrition", "false"))
+                .andRespond(withSuccess(fixture("/spoonacular/recipe-information-bulk.json"), MediaType.APPLICATION_JSON));
+
+        Map<Long, RecipeDetails> recipes = client.getRecipes(List.of(716429L, 642583L));
+
+        assertEquals(List.of(716429L, 642583L), List.copyOf(recipes.keySet()));
+        assertEquals("Fried Rice with Egg", recipes.get(716429L).title());
+        assertEquals("4 cups chicken broth", recipes.get(642583L).ingredients().get(1));
+        assertEquals(2, recipes.get(642583L).steps().size());
+        server.verify();
+    }
+
+    /** No ids → no request, no quota spent. */
+    @Test
+    void getRecipesWithNoIdsMakesNoRequest() {
+        assertTrue(client.getRecipes(List.of()).isEmpty());
+        server.verify();   // no expectations set, so this fails if any request was made
+    }
+
+    @Test
+    void getRecipesServerErrorThrowsSpoonacularException() {
+        server.expect(requestTo(startsWith(BASE + "/recipes/informationBulk?"))).andRespond(withServerError());
+
+        assertThrows(SpoonacularException.class, () -> client.getRecipes(List.of(1L)));
     }
 
     @Test
