@@ -2,6 +2,8 @@ package com.pantryscan.web.api;
 
 import com.pantryscan.service.pantry.PantryItemNotFoundException;
 import com.pantryscan.service.profile.ProfileNotFoundException;
+import com.pantryscan.service.spoonacular.SpoonacularException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -49,6 +51,13 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> agentUnavailable(AgentException e) {
         log.warn("agent call failed: {}", e.getMessage());
         return error(HttpStatus.BAD_GATEWAY, "agent is unavailable: " + e.getMessage());
+    }
+
+    // Spoonacular is down or unreachable, so we can't fulfill the request.
+    @ExceptionHandler(SpoonacularException.class)
+    public ResponseEntity<ApiError> recipesUnavailable(SpoonacularException e) {
+        log.warn("Spoonacular call failed: {}", e.getMessage());
+        return error(HttpStatus.BAD_GATEWAY, "recipe search is unavailable: " + e.getMessage());
     }
 
     // Anything else is a bug or an outage: log it, don't leak it.

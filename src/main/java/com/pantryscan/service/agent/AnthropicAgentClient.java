@@ -8,6 +8,7 @@ import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.StopReason;
 
 /**
  * Live AgentClient: one Messages API call per complete().
@@ -48,6 +49,13 @@ public class AnthropicAgentClient implements AgentClient {
 
         try {
             Message message = client.messages().create(params);
+            // stop_reason tells us WHY the model stopped. MAX_TOKENS means the reply
+            // was cut off by our budget, so the JSON is almost certainly broken —
+            // say that plainly instead of letting the parser report a dangling quote.
+            if (message.stopReason().map(r -> r.equals(StopReason.MAX_TOKENS)).orElse(false)) {
+                throw new AgentException("agent reply was cut off at " + maxTokens
+                        + " tokens; raise agent.max-tokens or send fewer candidates");
+            }
             return textOf(message);
         } catch (AnthropicServiceException e) {
             // The API answered with an error status. 401/403: key. 429: rate
