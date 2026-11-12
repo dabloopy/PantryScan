@@ -58,6 +58,6 @@ agent:
   # recorded -> serve a saved response from the classpath; no key, no network.
   # Defaults to recorded so a fresh clone and the demo work without a key.
   mode: ${AGENT_MODE:recorded}
-  model: ${AGENT_MODEL:claude-sonnet-4-5}
-  max-tokens: 1024
+  model: ${AGENT_MODEL:claude-haiku-5-5}
+  max-tokens: 2048
   api-key: ${ANTHROPIC_API_KEY:}
