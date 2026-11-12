@@ -16,34 +16,45 @@
 <head>
   <meta charset="utf-8">
   <title>Recipes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/app.css">
   <style>
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
-    .card  { border: 1px solid #ccc; padding: 0.75rem; }
-    .card img { width: 100%; height: 8rem; object-fit: cover; }
-    .badge { font-weight: bold; padding: 0 0.4em; border-radius: 3px; }
-    .badge.pass { background: #e4f5e8; } .badge.fail { background: #fde8e8; }
-    .swap  { margin: 0.25rem 0 0.25rem 1rem; }
-    button:disabled { opacity: 0.6; }
+    .swap { margin: 0.25rem 0 0.25rem 1rem; }
+    #suggestions li { margin-bottom: 1rem; }
   </style>
 </head>
 <body>
-<p><a id="pantry-link" href="#">← pantry</a> · <a href="/">all profiles</a></p>
-<h1>Recipes from your pantry</h1>
-<p class="muted">Recipes are searched by what's in the pantry, then every one is checked
-  against the profile's allergies and diets <em>before</em> the agent sees it.</p>
+<div class="page">
+<nav class="nav">
+  <a class="brand" href="/">PantryScan</a>
+  <ul>
+    <li><a href="/">Profiles</a></li>
+    <li><a id="profile-link" href="#">Profile</a></li>
+    <li><a id="pantry-link" href="#">Pantry</a></li>
+    <li><a class="active" href="#">Recipes</a></li>
+  </ul>
+</nav>
 
-<p id="status" class="muted">Loading…</p>
-<p id="skipped" class="warn" hidden></p>
-<div id="cards" class="cards"></div>
+<section class="wrap">
+  <h1>Recipes from your pantry</h1>
+  <p class="muted">Recipes are searched by what's in the pantry, then every one is checked
+    against the profile's allergies and diets <em>before</em> the agent sees it.</p>
 
-<h2>Agent suggestions</h2>
-<p class="muted">The agent only ranks recipes that passed, and every substitution it proposes
-  is re-checked against the same rules before it's shown.</p>
-<button id="ask">Ask the agent</button>
-<p id="agent-status" class="muted"></p>
-<ol id="suggestions"></ol>
-<p id="dropped" class="warn" hidden></p>
+  <p id="status" class="muted">Loading…</p>
+  <p id="skipped" class="warn" hidden></p>
+  <div id="cards" class="grid"></div>
+</section>
+
+<section class="wrap cream">
+  <h2>Agent suggestions</h2>
+  <p class="muted">The agent only ranks recipes that passed, and every substitution it proposes
+    is re-checked against the same rules before it's shown.</p>
+  <button id="ask" class="orange">Ask the agent</button>
+  <p id="agent-status" class="muted"></p>
+  <ol id="suggestions"></ol>
+  <p id="dropped" class="warn" hidden></p>
+</section>
+</div>
 
 <script src="/api.js"></script>
 <script>
@@ -149,6 +160,7 @@
 
   // ---- page start -------------------------------------------------------
   const profileId = profileIdFromUrl();                       // throws without ?profile=
+  byId("profile-link").href = `/profiles/${profileId}`;
   byId("pantry-link").href = `/profiles/${profileId}/pantry`;
   byId("ask").addEventListener("click", () => askAgent(profileId));
   loadRecipes(profileId);

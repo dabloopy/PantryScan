@@ -1,33 +1,109 @@
 <!doctype html>
+<!--/*
+  Landing page + profile list (ProfileController.index → "profiles").
+  Model: profiles  List<UserProfile>  (id, name)
+  Flash: message / error from the last POST.
+
+  The top half is static marketing copy about what the app does; the
+  bottom half is the real profile list and the create form. Nothing on this
+  page is fabricated data: the hero "card" shows the two demo items.
+*/-->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
-  <title>PantryScan · Profiles</title>
-  <style>
-    .flash { background: #eef; padding: 6px 10px; }
-    .warn  { background: #fee; padding: 6px 10px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PantryScan · Recipes your pantry can make, safely</title>
+  <link rel="stylesheet" th:href="@{/app.css}" href="/app.css">
 </head>
 <body>
-  <h1>PantryScan</h1>
+<div class="page">
 
-  <!-- One-shot messages from the last POST (flash attributes) -->
-  <p class="flash" th:if="${message}" th:text="${message}"></p>
-  <p class="warn" th:if="${error}" th:text="${error}"></p>
+  <nav class="nav">
+    <a class="brand" th:href="@{/}">PantryScan</a>
+    <ul>
+      <li><a class="active" href="#profiles">Profiles</a></li>
+      <li><a href="#how">How it works</a></li>
+    </ul>
+  </nav>
 
-  <h2>Profiles</h2>
-  <p th:if="${profiles.isEmpty()}">No profiles yet.</p>
-  <ul th:unless="${profiles.isEmpty()}">
-    <li th:each="p : ${profiles}">
-      <a th:href="@{/profiles/{id}(id=${p.id})}" th:text="${p.name}">name</a>
-      · <a th:href="@{/profiles/{id}/pantry(id=${p.id})}">pantry</a>
-    </li>
-  </ul>
+  <section class="hero">
+    <div>
+      <h1>Recipes your pantry<br>can make. Safely.</h1>
+      <p class="lead">Scan what you have, set your allergies and diet once, and get recipes
+        checked ingredient by ingredient — with an agent that ranks the safe ones and
+        suggests swaps from your own shelf.</p>
+      <div class="actions">
+        <a class="btn" href="#profiles">Create a profile</a>
+        <a href="#how">See how it works →</a>
+      </div>
+    </div>
+    <!--/* Static illustration of a pantry row: the demo's two items. */-->
+    <div class="art" aria-hidden="true">
+      <p class="muted" style="margin-bottom:0.6rem">Demo profile · allergic to milk, nut-free</p>
+      <table>
+        <tr><th>Item</th><th>Safety</th></tr>
+        <tr><td>Nutella<br><small>3017620422003</small></td>
+            <td><span class="badge fail">FAIL</span> <small>label declares milk, hazelnuts</small></td></tr>
+        <tr><td>Rice</td><td><span class="badge pass">PASS</span></td></tr>
+        <tr><td>Whole milk</td><td><span class="badge fail">FAIL</span> <small>contains milk</small></td></tr>
+      </table>
+    </div>
+  </section>
 
-  <h2>New profile</h2>
-  <form th:action="@{/profiles}" method="post">
-    <label>Name <input name="name" required></label>
-    <button type="submit">Create</button>
-  </form>
+  <section class="band">
+    <div class="item"><div class="dot">🛡</div>
+      <div><strong>Safe by rule, not by model</strong>
+        <small>Every ingredient line is checked against your allergies and diet in code. Unknown ≠ safe.</small></div></div>
+    <div class="item"><div class="dot">🥫</div>
+      <div><strong>Starts from your shelf</strong>
+        <small>Barcode lookup via Open Food Facts, or add items by hand. Recipes are searched by what you have.</small></div></div>
+    <div class="item"><div class="dot">✨</div>
+      <div><strong>An agent that stays in its lane</strong>
+        <small>It ranks the recipes that passed and proposes pantry swaps — each one re-checked before you see it.</small></div></div>
+  </section>
+
+  <section class="wrap" id="how">
+    <div class="section-title">
+      <h2>How it works</h2>
+      <p>Three steps, each one visible on its own page.</p>
+    </div>
+    <div class="steps">
+      <div><div class="icon g">1</div><strong>Set your profile</strong>
+        <p class="muted">The 14 EU-declared allergens, diets like vegan or nut-free, and anything you just dislike.</p></div>
+      <div><div class="icon o">2</div><strong>Fill the pantry</strong>
+        <p class="muted">Scan a barcode or type a name. Each item gets a PASS/FAIL and a Nutri-Score where the label allows.</p></div>
+      <div><div class="icon b">3</div><strong>Cook what's safe</strong>
+        <p class="muted">Recipes with verdicts and the exact ingredient that broke a rule, then ask the agent for a ranking and swaps.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap cream" id="profiles">
+    <div class="section-title">
+      <h2>Profiles</h2>
+      <p>There's no login — pick a profile to work in, or create one.</p>
+    </div>
+
+    <!--/* One-shot messages from the last POST (flash attributes) */-->
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="warn" th:if="${error}" th:text="${error}"></p>
+
+    <p th:if="${profiles.isEmpty()}" class="muted" style="text-align:center">No profiles yet.</p>
+    <div class="grid" th:unless="${profiles.isEmpty()}">
+      <div class="card profile-card" th:each="p : ${profiles}">
+        <h3 th:text="${p.name}">name</h3>
+        <span>
+          <a class="btn ghost small" th:href="@{/profiles/{id}(id=${p.id})}">Profile</a>
+          <a class="btn small" th:href="@{/profiles/{id}/pantry(id=${p.id})}">Pantry →</a>
+        </span>
+      </div>
+    </div>
+
+    <form th:action="@{/profiles}" method="post" style="margin-top:1.5rem; text-align:center">
+      <label>New profile <input name="name" required placeholder="Name"></label>
+      <button type="submit">Create</button>
+    </form>
+  </section>
+
+</div>
 </body>
 </html>
