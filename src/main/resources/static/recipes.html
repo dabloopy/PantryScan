@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+  Recipes page for one profile: /recipes.html?profile=<id>
+
+  A static page (no Thymeleaf) that talks to the JSON API through api.js:
+    GET /api/profiles/{id}/recipes      recipes from the pantry, each with our
+                                        own PASS/FAIL verdict and the reasons
+    GET /api/profiles/{id}/suggestions  the agent's ranking + substitutions,
+                                        only ever over the PASS recipes
+
+  Everything the API returns is inserted with textContent, never innerHTML.
+  Recipe titles come from Spoonacular and agent text comes from a model —
+  both are data, and a title like "<img onerror=...>" must render as text.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Recipes</title>
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+    .card  { border: 1px solid #ccc; padding: 0.75rem; }
+    .card img { width: 100%; height: 8rem; object-fit: cover; }
+    .badge { font-weight: bold; padding: 0 0.4em; border-radius: 3px; }
+    .badge.pass { background: #e4f5e8; } .badge.fail { background: #fde8e8; }
+    .swap  { margin: 0.25rem 0 0.25rem 1rem; }
+    button:disabled { opacity: 0.6; }
+  </style>
+</head>
+<body>
+<p><a id="pantry-link" href="#">← pantry</a> · <a href="/">all profiles</a></p>
+<h1>Recipes from your pantry</h1>
+<p class="muted">Recipes are searched by what's in the pantry, then every one is checked
+  against the profile's allergies and diets <em>before</em> the agent sees it.</p>
+
+<p id="status" class="muted">Loading…</p>
+<p id="skipped" class="warn" hidden></p>
+<div id="cards" class="cards"></div>
+
+<h2>Agent suggestions</h2>
+<p class="muted">The agent only ranks recipes that passed, and every substitution it proposes
+  is re-checked against the same rules before it's shown.</p>
+<button id="ask">Ask the agent</button>
+<p id="agent-status" class="muted"></p>
+<ol id="suggestions"></ol>
+<p id="dropped" class="warn" hidden></p>
+
+<script src="/api.js"></script>
+<script>
+  // ---- small DOM helpers -----------------------------------------------
+  // el("p", "some text", "muted") -> <p class="muted">some text</p>
+  // Text always goes through textContent, so it can never become markup.
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function byId(id) { return document.getElementById(id); }
+
+  // ---- recipe cards -----------------------------------------------------
+  function recipeCard(r) {
+    const card = el("div", null, "card");
+    if (r.image) {
+      const img = el("img");
+      img.src = r.image;          // a URL from Spoonacular; the browser treats it as an image, not code
+      img.alt = "";
+      card.appendChild(img);
+    }
+    const title = el("h3", r.title);
+    const badge = el("span", r.verdict, "badge " + (r.verdict === "PASS" ? "pass" : "fail"));
+    title.appendChild(document.createTextNode(" "));
+    title.appendChild(badge);
+    card.appendChild(title);
+
+    if (r.readyInMinutes) card.appendChild(el("p", r.readyInMinutes + " min", "muted"));
+    card.appendChild(el("p", "Have: " + (r.usedIngredients.join(", ") || "—")));
+    card.appendChild(el("p", "Missing: " + (r.missedIngredients.join(", ") || "nothing")));
+    if (r.dislikedIngredients.length) {
+      card.appendChild(el("p", "Contains disliked: " + r.dislikedIngredients.join(", "), "muted"));
+    }
+    // FAIL reasons come from SafetyChecker (Violation.message()), one per line.
+    for (const reason of r.reasons) card.appendChild(el("p", reason, "fail"));
+    return card;
+  }
+
+  async function loadRecipes(profileId) {
+    const status = byId("status");
+    try {
+      const result = await api(`/api/profiles/${profileId}/recipes`);
+      const cards = byId("cards");
+      for (const r of result.recipes) cards.appendChild(recipeCard(r));
+
+      const passed = result.recipes.filter(r => r.verdict === "PASS").length;
+      status.textContent = result.recipes.length
+        ? `${result.recipes.length} recipes found, ${passed} safe for this profile.`
+        : "No recipes — add something to the pantry first.";
+
+      // Pantry items that were left out of the search because they break a rule.
+      if (result.skipped.length) {
+        const lines = result.skipped.map(s => `${s.ingredient}: ${s.reason} [${s.rule}]`);
+        byId("skipped").textContent = "Skipped from the search — " + lines.join("; ");
+        byId("skipped").hidden = false;
+      }
+    } catch (e) {
+      status.textContent = "Couldn't load recipes: " + e.message;   // ApiError.message, already user-safe
+      status.className = "fail";
+    }
+  }
+
+  // ---- agent suggestions ------------------------------------------------
+  function suggestionItem(s) {
+    const li = el("li");
+    li.appendChild(el("strong", s.title));
+    li.appendChild(el("p", s.reason));
+    for (const sub of s.substitutions) {
+      // "missing -> useInstead: note". useInstead is guaranteed to be a pantry
+      // item that passes the profile's hard rules (RecipeAgent.verify).
+      const line = el("p", `${sub.missing} → ${sub.useInstead}` + (sub.note ? `: ${sub.note}` : ""), "swap");
+      li.appendChild(line);
+    }
+    return li;
+  }
+
+  async function askAgent(profileId) {
+    const button = byId("ask"), status = byId("agent-status"), list = byId("suggestions");
+    button.disabled = true;
+    status.textContent = "Thinking…";
+    list.replaceChildren();
+    byId("dropped").hidden = true;
+    try {
+      const out = await api(`/api/profiles/${profileId}/suggestions`);
+      for (const s of out.suggestions) list.appendChild(suggestionItem(s));
+      status.textContent = out.suggestions.length
+        ? `${out.suggestions.length} suggestions, best first.`
+        : "Nothing to suggest — no recipe passed the safety check.";
+      // Anything the agent proposed that the re-check rejected, with the reason.
+      if (out.dropped.length) {
+        byId("dropped").textContent = "Rejected by the safety re-check — " + out.dropped.join("; ");
+        byId("dropped").hidden = false;
+      }
+    } catch (e) {
+      status.textContent = "Agent unavailable: " + e.message;
+      status.className = "fail";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // ---- page start -------------------------------------------------------
+  const profileId = profileIdFromUrl();                       // throws without ?profile=
+  byId("pantry-link").href = `/profiles/${profileId}/pantry`;
+  byId("ask").addEventListener("click", () => askAgent(profileId));
+  loadRecipes(profileId);
+</script>
+</body>
+</html>

@@ -32,7 +32,8 @@
   @{...} is a link expression. {id} is a placeholder filled from the
   (id=...) part, URL-encoded. Safer than string-building the href.
 */-->
-<p><a th:href="@{/profiles/{id}(id=${profile.id})}">← profile</a> · <a th:href="@{/}">all profiles</a></p>
+<p><a th:href="@{/profiles/{id}(id=${profile.id})}">← profile</a> · <a th:href="@{/}">all profiles</a>
+   · <a th:href="@{/recipes.html(profile=${profile.id})}">recipes from this pantry →</a></p>
 <h1 th:text="${profile.name} + '’s pantry'">Pantry</h1>
 
 <!--/*
