@@ -1,0 +1,287 @@
+{
+  "id": 652965,
+  "image": "https://img.spoonacular.com/recipes/652965-556x370.jpg",
+  "imageType": "jpg",
+  "title": "Nasi Pudina (Mint Rice)",
+  "readyInMinutes": 45,
+  "servings": 4,
+  "sourceUrl": "https://www.foodista.com/recipe/L4Z2WWHS/nasi-pudina-mint-rice",
+  "vegetarian": true,
+  "vegan": true,
+  "glutenFree": true,
+  "dairyFree": true,
+  "veryHealthy": false,
+  "cheap": false,
+  "veryPopular": false,
+  "sustainable": false,
+  "lowFodmap": true,
+  "weightWatcherSmartPoints": 16,
+  "gaps": "no",
+  "preparationMinutes": null,
+  "cookingMinutes": null,
+  "aggregateLikes": 1,
+  "healthScore": 9.0,
+  "creditsText": "Foodista.com \u2013 The Cooking Encyclopedia Everyone Can Edit",
+  "license": "CC BY 3.0",
+  "sourceName": "Foodista",
+  "pricePerServing": 90.6,
+  "extendedIngredients": [
+    {
+      "id": 20444,
+      "aisle": "Pasta and Rice",
+      "image": "uncooked-white-rice.png",
+      "consistency": "SOLID",
+      "name": "rice - wash and drain off excess water",
+      "nameClean": "rice - wash and drain off excess water",
+      "original": "2 cups white rice - wash and drain off excess water",
+      "originalName": "white rice - wash and drain off excess water",
+      "amount": 2.0,
+      "unit": "cups",
+      "meta": [
+        "white"
+      ],
+      "measures": {
+        "us": {
+          "amount": 2.0,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 370.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 2064,
+      "aisle": "Spices and Seasonings",
+      "image": "mint.jpg",
+      "consistency": "SOLID",
+      "name": "mint leaves",
+      "nameClean": "mint leaves",
+      "original": "1 small bunch mint leaves (1 cup)",
+      "originalName": "small bunch mint leaves",
+      "amount": 1.0,
+      "unit": "cup",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "cup",
+          "unitLong": "cup"
+        },
+        "metric": {
+          "amount": 45.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 12118,
+      "aisle": "Milk, Eggs, Other Dairy",
+      "image": "coconut-milk.png",
+      "consistency": "LIQUID",
+      "name": "coconut milk",
+      "nameClean": "coconut milk",
+      "original": "1 cup coconut milk (can replace with cream or carton milk)",
+      "originalName": "coconut milk (can replace with cream or carton milk)",
+      "amount": 1.0,
+      "unit": "cup",
+      "meta": [
+        "with cream or carton milk"
+      ],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "cup",
+          "unitLong": "cup"
+        },
+        "metric": {
+          "amount": 226.0,
+          "unitShort": "ml",
+          "unitLong": "milliliters"
+        }
+      }
+    },
+    {
+      "id": 2047,
+      "aisle": "Spices and Seasonings",
+      "image": "salt.jpg",
+      "consistency": "SOLID",
+      "name": "salt",
+      "nameClean": "salt",
+      "original": "Salt to taste",
+      "originalName": "Salt to taste",
+      "amount": 4.0,
+      "unit": "servings",
+      "meta": [
+        "to taste"
+      ],
+      "measures": {
+        "us": {
+          "amount": 4.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        },
+        "metric": {
+          "amount": 4.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        }
+      }
+    },
+    {
+      "id": 14412,
+      "aisle": "Beverages",
+      "image": "water.png",
+      "consistency": "LIQUID",
+      "name": "water",
+      "nameClean": "water",
+      "original": "2 cups water.",
+      "originalName": "water",
+      "amount": 2.0,
+      "unit": "cups",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 2.0,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 473.176,
+          "unitShort": "ml",
+          "unitLong": "milliliters"
+        }
+      }
+    }
+  ],
+  "summary": "The recipe Nasi Pudina (Mint Rice) can be made <b>in roughly 45 minutes</b>. One serving contains <b>457 calories</b>, <b>8g of protein</b>, and <b>13g of fat</b>. For <b>91 cents per serving</b>, this recipe <b>covers 11%</b> of your daily requirements of vitamins and minerals. This recipe serves 4. 1 person found this recipe to be yummy and satisfying. It works well as a side dish. Head to the store and pick up water, mint leaves, coconut milk, and a few other things to make it today. It is brought to you by Foodista. It is a good option if you're following a <b>gluten free, dairy free, lacto ovo vegetarian, and fodmap friendly</b> diet. All things considered, we decided this recipe <b>deserves a spoonacular score of 49%</b>. This score is pretty good. If you like this recipe, take a look at these similar recipes: <a href=\"https://spoonacular.com/recipes/pudina-rice-or-mint-pulao-618730\">Pudina Rice or Mint Pulao</a>, <a href=\"https://spoonacular.com/recipes/pudina-dal-or-mint-dal-pudina-moong-dal-487597\">pudina dal or mint dal | pudina moong dal</a>, and <a href=\"https://spoonacular.com/recipes/mint-juice-or-pudina-sherbet-how-to-make-mint-juice-488089\">mint juice or pudina sherbet , how to make mint juice</a>.",
+  "cuisines": [],
+  "dishTypes": [
+    "side dish"
+  ],
+  "diets": [
+    "gluten free",
+    "dairy free",
+    "lacto ovo vegetarian",
+    "fodmap friendly",
+    "vegan"
+  ],
+  "occasions": [],
+  "winePairing": {
+    "pairedWines": [],
+    "pairingText": "",
+    "productMatches": []
+  },
+  "instructions": "Blend mint leaves with coconut milk till smooth.\nPour into rice cooker.\nAdd rice, water and salt.\nSwitch on and once rice is cooked. gently fluff up with a fork/chopsticks.\nOptional: For the crunch, sprinkle roasted peanuts before serving.",
+  "analyzedInstructions": [
+    {
+      "name": "",
+      "steps": [
+        {
+          "number": 1,
+          "step": "Blend mint leaves with coconut milk till smooth.",
+          "ingredients": [
+            {
+              "id": 12118,
+              "name": "coconut milk",
+              "localizedName": "coconut milk",
+              "image": "coconut-milk.png"
+            },
+            {
+              "id": 2064,
+              "name": "mint",
+              "localizedName": "mint",
+              "image": "mint.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 2,
+          "step": "Pour into rice cooker.",
+          "ingredients": [
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [
+            {
+              "id": 404662,
+              "name": "rice cooker",
+              "localizedName": "rice cooker",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/rice-cooker.jpg"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "step": "Add rice, water and salt.",
+          "ingredients": [
+            {
+              "id": 14412,
+              "name": "water",
+              "localizedName": "water",
+              "image": "water.png"
+            },
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            },
+            {
+              "id": 2047,
+              "name": "salt",
+              "localizedName": "salt",
+              "image": "salt.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 4,
+          "step": "Switch on and once rice is cooked. gently fluff up with a fork/chopsticks.",
+          "ingredients": [
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [
+            {
+              "id": 405596,
+              "name": "chopsticks",
+              "localizedName": "chopsticks",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/chopsticks.jpg"
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "step": "Optional: For the crunch, sprinkle roasted peanuts before serving.",
+          "ingredients": [
+            {
+              "id": 16092,
+              "name": "roasted peanuts",
+              "localizedName": "roasted peanuts",
+              "image": "peanuts.png"
+            }
+          ],
+          "equipment": []
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "spoonacularScore": 52.659637451171875,
+  "spoonacularSourceUrl": "https://spoonacular.com/nasi-pudina-mint-rice-652965"
+}

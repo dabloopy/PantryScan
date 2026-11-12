@@ -33,6 +33,11 @@ openfoodfacts:
 # Spoonacular recipes. Put SPOONACULAR_API_KEY=... in .env (never commit it).
 # A blank key is fine at startup; recipe searches return 502 until it's set.
 spoonacular:
+  # live     -> call Spoonacular (needs SPOONACULAR_API_KEY)
+  # fixtures -> serve recorded responses from the classpath; no key, no network.
+  # Defaults to fixtures so a fresh clone and the demo work without a key.
+  mode: ${SPOONACULAR_MODE:fixtures}
+  fixtures-dir: spoonacular-fixtures
   base-url: https://api.spoonacular.com
   api-key: ${SPOONACULAR_API_KEY:}
 

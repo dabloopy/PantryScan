@@ -1,0 +1,27 @@
+{
+  "results": [
+    {
+      "id": 1001,
+      "title": "Nutella Rice Pudding",
+      "image": "https://img.spoonacular.com/recipes/1001-312x231.jpg",
+      "readyInMinutes": 30,
+      "usedIngredients": [
+        {"name": "jasmine rice", "original": "1 cup jasmine rice"},
+        {"name": "nutella", "original": "2 tbsp Nutella"}
+      ],
+      "missedIngredients": [
+        {"name": "sugar", "original": "1/4 cup sugar"}
+      ]
+    },
+    {
+      "id": 1002,
+      "title": "Plain Jasmine Rice",
+      "readyInMinutes": 20,
+      "usedIngredients": [
+        {"name": "jasmine rice", "original": "2 cups jasmine rice"}
+      ],
+      "missedIngredients": []
+    }
+  ],
+  "totalResults": 2
+}
