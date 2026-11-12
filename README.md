@@ -58,6 +58,21 @@ Every setting is read in this order: shell environment variable → `.env` → d
 
 Open Food Facts needs no key, but requires a `User-Agent`; ours is set in `application.yml` under `openfoodfacts.user-agent`.
 
+### Offline vs. live
+
+Spoonacular and the agent each have an offline mode. Both are the default, so a fresh clone runs the whole demo with no API keys:
+
+| Setting in `.env` | Offline (default) | Live |
+|---|---|---|
+| `SPOONACULAR_MODE` | `fixtures`: recipe searches return responses recorded in `src/main/resources/spoonacular-fixtures/`. Every search returns the same demo recipes, whatever the pantry. | `live`: needs `SPOONACULAR_API_KEY` |
+| `AGENT_MODE` | `recorded`: returns `src/main/resources/agent-recordings/default.txt` | `live`: needs `ANTHROPIC_API_KEY` |
+
+The startup log says which mode each one is in (`Spoonacular mode: ...`, `Agent mode: ...`).
+
+Barcode scanning (Open Food Facts) has no offline mode, so `demo-data.sh` still needs network.
+
+To re-record the Spoonacular fixtures (for example, after changing the demo profile or pantry), put your key in `.env` and run `./scripts/capture-fixtures.sh`. It uses about 2 requests of quota.
+
 ## Project layout
 
 ```

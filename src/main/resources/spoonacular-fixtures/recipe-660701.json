@@ -1,0 +1,472 @@
+{
+  "id": 660701,
+  "image": "https://img.spoonacular.com/recipes/660701-556x370.jpg",
+  "imageType": "jpg",
+  "title": "Southern Hoppin John",
+  "readyInMinutes": 45,
+  "servings": 6,
+  "sourceUrl": "https://www.foodista.com/recipe/T5BQZ2Y4/southern-hoppin-john",
+  "vegetarian": false,
+  "vegan": false,
+  "glutenFree": true,
+  "dairyFree": true,
+  "veryHealthy": false,
+  "cheap": false,
+  "veryPopular": false,
+  "sustainable": false,
+  "lowFodmap": false,
+  "weightWatcherSmartPoints": 8,
+  "gaps": "no",
+  "preparationMinutes": null,
+  "cookingMinutes": null,
+  "aggregateLikes": 1,
+  "healthScore": 13.0,
+  "creditsText": "Foodista.com \u2013 The Cooking Encyclopedia Everyone Can Edit",
+  "license": "CC BY 3.0",
+  "sourceName": "Foodista",
+  "pricePerServing": 53.88,
+  "extendedIngredients": [
+    {
+      "id": 10016063,
+      "aisle": "Canned and Jarred",
+      "image": "black-eyed-peas.jpg",
+      "consistency": "SOLID",
+      "name": "eyed peas",
+      "nameClean": "eyed peas",
+      "original": "1 cup Black eyed peas, washed, picked over, and soaked (I used canned, undrained)",
+      "originalName": "Black eyed peas, washed, picked over, and soaked (I used canned, undrained)",
+      "amount": 1.0,
+      "unit": "cup",
+      "meta": [
+        "black",
+        "washed",
+        "picked over",
+        "canned",
+        "undrained",
+        "I used ,"
+      ],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "cup",
+          "unitLong": "cup"
+        },
+        "metric": {
+          "amount": 172.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 93669,
+      "aisle": "Meat",
+      "image": "smoked-ham-hocks.jpg",
+      "consistency": "SOLID",
+      "name": "bacon",
+      "nameClean": "bacon",
+      "original": "4 ounces slab bacon or 1 smoked ham hock",
+      "originalName": "bacon or 1 smoked ham hock",
+      "amount": 4.0,
+      "unit": "ounces",
+      "meta": [
+        "smoked"
+      ],
+      "measures": {
+        "us": {
+          "amount": 4.0,
+          "unitShort": "oz",
+          "unitLong": "ounces"
+        },
+        "metric": {
+          "amount": 113.398,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 11282,
+      "aisle": "Produce",
+      "image": "brown-onion.png",
+      "consistency": "SOLID",
+      "name": "onion",
+      "nameClean": "onion",
+      "original": "1 large onion",
+      "originalName": "onion",
+      "amount": 1.0,
+      "unit": "large",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "large",
+          "unitLong": "large"
+        },
+        "metric": {
+          "amount": 1.0,
+          "unitShort": "large",
+          "unitLong": "large"
+        }
+      }
+    },
+    {
+      "id": 1032009,
+      "aisle": "Spices and Seasonings",
+      "image": "red-pepper-flakes.jpg",
+      "consistency": "SOLID",
+      "name": "sprig rosemary",
+      "nameClean": "sprig rosemary",
+      "original": "4 teaspoons inch sprig fresh rosemary, 2 sprigs fresh thyme, or \u00bd dried ro1/8 teaspoon red pepper flakes",
+      "originalName": "sprig fresh rosemary, 2 sprigs fresh thyme, or \u00bd dried ro1/8 teaspoon red pepper flakes",
+      "amount": 4.0,
+      "unit": "teaspoons",
+      "meta": [
+        "dried",
+        "fresh",
+        "red"
+      ],
+      "measures": {
+        "us": {
+          "amount": 4.0,
+          "unitShort": "tsps",
+          "unitLong": "teaspoons"
+        },
+        "metric": {
+          "amount": 4.0,
+          "unitShort": "tsps",
+          "unitLong": "teaspoons"
+        }
+      }
+    },
+    {
+      "id": 1002030,
+      "aisle": "Spices and Seasonings",
+      "image": "pepper.jpg",
+      "consistency": "SOLID",
+      "name": "salt and pepper",
+      "nameClean": "salt and pepper",
+      "original": "salt and freshly ground black pepper",
+      "originalName": "salt and freshly ground black pepper",
+      "amount": 6.0,
+      "unit": "servings",
+      "meta": [
+        "black",
+        "freshly ground"
+      ],
+      "measures": {
+        "us": {
+          "amount": 6.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        },
+        "metric": {
+          "amount": 6.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        }
+      }
+    },
+    {
+      "id": 10220444,
+      "aisle": "Pasta and Rice",
+      "image": "rice-white-long-grain-or-basmatii-cooked.jpg",
+      "consistency": "SOLID",
+      "name": "rice",
+      "nameClean": "rice",
+      "original": "1 1/2 cups long grain rice",
+      "originalName": "long grain rice",
+      "amount": 1.5,
+      "unit": "cups",
+      "meta": [
+        "long grain"
+      ],
+      "measures": {
+        "us": {
+          "amount": 1.5,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 277.5,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    }
+  ],
+  "summary": "Southern Hoppin John could be just the <b>gluten free and dairy free</b> recipe you've been looking for. This recipe serves 6. One serving contains <b>278 calories</b>, <b>11g of protein</b>, and <b>5g of fat</b>. For <b>54 cents per serving</b>, this recipe <b>covers 8%</b> of your daily requirements of vitamins and minerals. It works best as a hor d'oeuvre, and is done in about <b>45 minutes</b>. This recipe is typical of Southern cuisine. If you have eyed peas, rice, sprig rosemary, and a few other ingredients on hand, you can make it. 1 person were glad they tried this recipe. It is brought to you by Foodista. <b>new year eve</b> will be even more special with this recipe. Taking all factors into account, this recipe <b>earns a spoonacular score of 30%</b>, which is not so great. Users who liked this recipe also liked <a href=\"https://spoonacular.com/recipes/southern-hoppin-john-31196\">Southern Hoppin' John</a>, <a href=\"https://spoonacular.com/recipes/hoppin-john-31145\">Hoppin' John</a>, and <a href=\"https://spoonacular.com/recipes/hoppin-john-31172\">Hoppin\u2019 John</a>.",
+  "cuisines": [
+    "Southern"
+  ],
+  "dishTypes": [
+    "antipasti",
+    "starter",
+    "snack",
+    "appetizer",
+    "antipasto",
+    "hor d'oeuvre"
+  ],
+  "diets": [
+    "gluten free",
+    "dairy free"
+  ],
+  "occasions": [
+    "new year's eve"
+  ],
+  "winePairing": {
+    "pairedWines": [
+      "sparkling wine",
+      "sparkling rose"
+    ],
+    "pairingText": "Sparkling Wine and Sparkling ros\u00e9 are my top picks for Antipasti. If you're serving a selection of appetizers, you can't go wrong with these. Both are very food friendly and complement a variety of flavors. The Vietti Cascinetta Moscato d'Asti with a 4.7 out of 5 star rating seems like a good match. It costs about 18 dollars per bottle.",
+    "productMatches": [
+      {
+        "id": 437096,
+        "title": "Vietti Cascinetta Moscato d'Asti",
+        "description": "Pale sunshine yellow color and slight frizzante, this Moscato d'Asti has intense aromas of peaches, rose petals and ginger. On the palate it is delicately sweet and sparkling with modest acidity, good balance, good complexity and a finish of fresh apricots.\nWonderful as an aperitif, perfect accompaniment to Pan-Asian cuisine and lobster as well as pastry, fruit based and creamy desserts and blue cheeses.",
+        "price": "$17.99",
+        "imageUrl": "https://img.spoonacular.com/products/437096-312x231.jpg",
+        "averageRating": 0.9399999976158142,
+        "ratingCount": 43.0,
+        "score": 0.9323,
+        "link": "https://click.linksynergy.com/deeplink?id=*QCiIS6t4gA&mid=2025&murl=https%3A%2F%2Fwww.wine.com%2Fproduct%2Fvietti-cascinetta-moscato-dasti-2015%2F140532"
+      }
+    ]
+  },
+  "instructions": "Put the peas in a medium pot with the bacon or ham hock, onion, herb, and water to cover by at least 2-inches.\nBring to a boil over medium high heat.\nTurn heat down to medium and cook, skimming any foam that arises, until the peas are tender, 1 to 1 1/2 hours.\nRemove the meat and reduce the liquid to about 3 cups; as the liquid is reducing, cut the meat into chunks, removing extremely fatty pieces if you like.\nReturn the meat to the pot.\nTaste the cooking liquid and add salt and pepper if needed.\nRemove the rosemary or thyme sprigs if you used fresh herbs.\nStir in the rice and cook, covered, until the rice is done and the liquid is absorbed, 15 to 20 minutes.\nAt this point, you may let this dish sit for 15 to 29 minutes before serving.\nNotes: I had canned black eyed peas and leftover cooked rice. I added the black eyed peas uncooked with the bacon, onion, and thyme sprigs and let them simmer for about 1/2 hour. Then added the cooked rice and red pepper flakes, and about 2 - 3 tablespoons of water and let that simmer about another 20 minutes.",
+  "analyzedInstructions": [
+    {
+      "name": "",
+      "steps": [
+        {
+          "number": 1,
+          "step": "Put the peas in a medium pot with the bacon or ham hock, onion, herb, and water to cover by at least 2-inches.",
+          "ingredients": [
+            {
+              "id": 93669,
+              "name": "ham hock",
+              "localizedName": "ham hock",
+              "image": "smoked-ham-hocks.jpg"
+            },
+            {
+              "id": 10123,
+              "name": "bacon",
+              "localizedName": "bacon",
+              "image": "raw-bacon.png"
+            },
+            {
+              "id": 11282,
+              "name": "onion",
+              "localizedName": "onion",
+              "image": "brown-onion.png"
+            },
+            {
+              "id": 14412,
+              "name": "water",
+              "localizedName": "water",
+              "image": "water.png"
+            },
+            {
+              "id": 11304,
+              "name": "peas",
+              "localizedName": "peas",
+              "image": "peas.jpg"
+            }
+          ],
+          "equipment": [
+            {
+              "id": 404752,
+              "name": "pot",
+              "localizedName": "pot",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/stock-pot.jpg"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "step": "Bring to a boil over medium high heat.",
+          "ingredients": [],
+          "equipment": []
+        },
+        {
+          "number": 3,
+          "step": "Turn heat down to medium and cook, skimming any foam that arises, until the peas are tender, 1 to 1 1/2 hours.",
+          "ingredients": [
+            {
+              "id": 11304,
+              "name": "peas",
+              "localizedName": "peas",
+              "image": "peas.jpg"
+            }
+          ],
+          "equipment": [],
+          "length": {
+            "number": 120,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 4,
+          "step": "Remove the meat and reduce the liquid to about 3 cups; as the liquid is reducing, cut the meat into chunks, removing extremely fatty pieces if you like.",
+          "ingredients": [
+            {
+              "id": 1065062,
+              "name": "meat",
+              "localizedName": "meat",
+              "image": "whole-chicken.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 5,
+          "step": "Return the meat to the pot.",
+          "ingredients": [
+            {
+              "id": 1065062,
+              "name": "meat",
+              "localizedName": "meat",
+              "image": "whole-chicken.jpg"
+            }
+          ],
+          "equipment": [
+            {
+              "id": 404752,
+              "name": "pot",
+              "localizedName": "pot",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/stock-pot.jpg"
+            }
+          ]
+        },
+        {
+          "number": 6,
+          "step": "Taste the cooking liquid and add salt and pepper if needed.",
+          "ingredients": [
+            {
+              "id": 1102047,
+              "name": "salt and pepper",
+              "localizedName": "salt and pepper",
+              "image": "salt-and-pepper.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 7,
+          "step": "Remove the rosemary or thyme sprigs if you used fresh herbs.",
+          "ingredients": [
+            {
+              "id": 1012049,
+              "name": "fresh thyme",
+              "localizedName": "fresh thyme",
+              "image": "thyme.jpg"
+            },
+            {
+              "id": 10111297,
+              "name": "fresh herbs",
+              "localizedName": "fresh herbs",
+              "image": "mixed-fresh-herbs.jpg"
+            },
+            {
+              "id": 2036,
+              "name": "rosemary",
+              "localizedName": "rosemary",
+              "image": "rosemary.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 8,
+          "step": "Stir in the rice and cook, covered, until the rice is done and the liquid is absorbed, 15 to 20 minutes.",
+          "ingredients": [
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [],
+          "length": {
+            "number": 15,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 9,
+          "step": "At this point, you may let this dish sit for 15 to 29 minutes before serving.",
+          "ingredients": [],
+          "equipment": [],
+          "length": {
+            "number": 15,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 10,
+          "step": "Notes: I had canned black eyed peas and leftover cooked rice. I added the black eyed peas uncooked with the bacon, onion, and thyme sprigs and let them simmer for about 1/2 hour. Then added the cooked rice and red pepper flakes, and about 2 - 3 tablespoons of water and let that simmer about another 20 minutes.",
+          "ingredients": [
+            {
+              "id": 10016063,
+              "name": "canned blackeyed peas",
+              "localizedName": "canned blackeyed peas",
+              "image": "black-eyed-peas.jpg"
+            },
+            {
+              "id": 1032009,
+              "name": "red pepper flakes",
+              "localizedName": "red pepper flakes",
+              "image": "red-pepper-flakes.jpg"
+            },
+            {
+              "id": 16063,
+              "name": "blackeyed peas",
+              "localizedName": "blackeyed peas",
+              "image": "black-eyed-peas.jpg"
+            },
+            {
+              "id": 1012049,
+              "name": "fresh thyme",
+              "localizedName": "fresh thyme",
+              "image": "thyme.jpg"
+            },
+            {
+              "id": 10220445,
+              "name": "cooked rice",
+              "localizedName": "cooked rice",
+              "image": "uncooked-white-rice.png"
+            },
+            {
+              "id": 10123,
+              "name": "bacon",
+              "localizedName": "bacon",
+              "image": "raw-bacon.png"
+            },
+            {
+              "id": 11282,
+              "name": "onion",
+              "localizedName": "onion",
+              "image": "brown-onion.png"
+            },
+            {
+              "id": 14412,
+              "name": "water",
+              "localizedName": "water",
+              "image": "water.png"
+            }
+          ],
+          "equipment": [],
+          "length": {
+            "number": 140,
+            "unit": "minutes"
+          }
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "spoonacularScore": 60.41842269897461,
+  "spoonacularSourceUrl": "https://spoonacular.com/southern-hoppin-john-660701"
+}

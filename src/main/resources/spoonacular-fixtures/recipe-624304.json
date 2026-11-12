@@ -1,0 +1,238 @@
+{
+  "id": 624304,
+  "image": "https://img.spoonacular.com/recipes/624304-556x370.jpg",
+  "imageType": "jpg",
+  "title": "set dosa recipe",
+  "readyInMinutes": 25,
+  "servings": 5,
+  "sourceUrl": "https://spoonacular.com/-1419696663578",
+  "vegetarian": false,
+  "vegan": false,
+  "glutenFree": false,
+  "dairyFree": false,
+  "veryHealthy": false,
+  "cheap": false,
+  "veryPopular": false,
+  "sustainable": false,
+  "lowFodmap": false,
+  "weightWatcherSmartPoints": 13,
+  "gaps": "no",
+  "preparationMinutes": null,
+  "cookingMinutes": null,
+  "aggregateLikes": 1,
+  "healthScore": 3.0,
+  "creditsText": "swasthi",
+  "license": "spoonacular's terms",
+  "sourceName": "spoonacular",
+  "pricePerServing": 82.4,
+  "extendedIngredients": [
+    {
+      "id": 2019,
+      "aisle": "Spices and Seasonings",
+      "image": "fenugreek.jpg",
+      "consistency": "SOLID",
+      "name": "fenugreek seeds/ menthulu/methi",
+      "nameClean": "fenugreek seeds/ menthulu/methi",
+      "original": "1\u00bd tsp fenugreek seeds/ menthulu/methi",
+      "originalName": "fenugreek seeds/ menthulu/methi",
+      "amount": 1.5,
+      "unit": "tsp",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.5,
+          "unitShort": "tsps",
+          "unitLong": "teaspoons"
+        },
+        "metric": {
+          "amount": 1.5,
+          "unitShort": "tsps",
+          "unitLong": "teaspoons"
+        }
+      }
+    },
+    {
+      "id": 4582,
+      "aisle": "Oil, Vinegar, Salad Dressing",
+      "image": "vegetable-oil.jpg",
+      "consistency": "LIQUID",
+      "name": "oil",
+      "nameClean": "oil",
+      "original": "oil as needed",
+      "originalName": "oil as needed",
+      "amount": 5.0,
+      "unit": "servings",
+      "meta": [
+        "as needed"
+      ],
+      "measures": {
+        "us": {
+          "amount": 5.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        },
+        "metric": {
+          "amount": 5.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        }
+      }
+    },
+    {
+      "id": 20444,
+      "aisle": "Pasta and Rice",
+      "image": "uncooked-white-rice.png",
+      "consistency": "SOLID",
+      "name": "ponni rice",
+      "nameClean": "ponni rice",
+      "original": "2 cups dosa rice or ponni rice",
+      "originalName": "dosa rice or ponni rice",
+      "amount": 2.0,
+      "unit": "cups",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 2.0,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 370.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 2047,
+      "aisle": "Spices and Seasonings",
+      "image": "salt.jpg",
+      "consistency": "SOLID",
+      "name": "non iodised salt",
+      "nameClean": "non iodised salt",
+      "original": "non iodised salt as needed",
+      "originalName": "non iodised salt as needed",
+      "amount": 5.0,
+      "unit": "servings",
+      "meta": [
+        "as needed"
+      ],
+      "measures": {
+        "us": {
+          "amount": 5.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        },
+        "metric": {
+          "amount": 5.0,
+          "unitShort": "servings",
+          "unitLong": "servings"
+        }
+      }
+    },
+    {
+      "id": 93718,
+      "aisle": "Canned and Jarred",
+      "image": "black-lentils.jpg",
+      "consistency": "SOLID",
+      "name": "urad dal / minapa pappu",
+      "nameClean": "urad dal / minapa pappu",
+      "original": "\u00bd cup urad dal / minapa pappu",
+      "originalName": "urad dal / minapa pappu",
+      "amount": 0.5,
+      "unit": "cup",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 0.5,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 100.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": -1,
+      "aisle": "?",
+      "image": null,
+      "consistency": "SOLID",
+      "name": "aval/ poha/ attukulu/avalakki",
+      "nameClean": "aval/ poha/ attukulu/avalakki",
+      "original": "1 cup medium aval/ poha/ attukulu/avalakki",
+      "originalName": "aval/ poha/ attukulu/avalakki",
+      "amount": 1.0,
+      "unit": "cup",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "cup",
+          "unitLong": "cup"
+        },
+        "metric": {
+          "amount": 236.588,
+          "unitShort": "ml",
+          "unitLong": "milliliters"
+        }
+      }
+    },
+    {
+      "id": -1,
+      "aisle": "?",
+      "image": null,
+      "consistency": "SOLID",
+      "name": "aval/ poha/ attukulu/avalakki",
+      "nameClean": "aval/ poha/ attukulu/avalakki",
+      "original": "1 cup medium aval/ poha/ attukulu/avalakki",
+      "originalName": "aval/ poha/ attukulu/avalakki",
+      "amount": 1.0,
+      "unit": "cup",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "cup",
+          "unitLong": "cup"
+        },
+        "metric": {
+          "amount": 236.588,
+          "unitShort": "ml",
+          "unitLong": "milliliters"
+        }
+      }
+    }
+  ],
+  "summary": "You can never have too many side dish recipes, so give set dosa a try. This gluten free, dairy free, lacto ovo vegetarian, and vegan recipe serves 5 and costs <b>82 cents per serving</b>. One portion of this dish contains roughly <b>10g of protein</b>, <b>15g of fat</b>, and a total of <b>458 calories</b>. Head to the store and pick up fenugreek seeds/ menthulu/methi, oil, urad dal / minapa pappu, and a few other things to make it today. From preparation to the plate, this recipe takes roughly <b>25 minutes</b>. It is brought to you by spoonacular user <a href=\"/profile/swasthi\">swasthi</a>. Users who liked this recipe also liked <a href=\"https://spoonacular.com/recipes/godhuma-dosa-instant-wheat-dosa-south-indian-breakfast-s-564757\">Godhuma Dosa \u2013 Instant Wheat Dosa | South Indian Breakfast s</a>, <a href=\"https://spoonacular.com/recipes/sabudana-dosa-sago-dosa-for-fast-vrat-616225\">Sabudana dosa | Sago dosa for fast, vrat</a>, and <a href=\"https://spoonacular.com/recipes/poha-dosa-or-atukula-dosa-how-to-make-poha-dosa-487542\">poha dosan or atukula dosa , how to make poha dosa</a>.",
+  "cuisines": [],
+  "dishTypes": [
+    "side dish"
+  ],
+  "diets": [],
+  "occasions": [],
+  "winePairing": {
+    "pairedWines": [],
+    "pairingText": "",
+    "productMatches": []
+  },
+  "instructions": "<p><a href=\"http://indianhealthyrecipes.com/set-dosa-recipe/\">Check set dosa recipe instructions </a></p>",
+  "analyzedInstructions": [
+    {
+      "name": "",
+      "steps": [
+        {
+          "number": 1,
+          "step": "Check set dosa recipe instructions",
+          "ingredients": [],
+          "equipment": []
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "spoonacularScore": 15.66907024383545,
+  "spoonacularSourceUrl": "https://spoonacular.com/set-dosa-recipe-624304"
+}

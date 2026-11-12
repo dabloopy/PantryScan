@@ -1,0 +1,300 @@
+{
+  "id": 649733,
+  "image": "https://img.spoonacular.com/recipes/649733-556x370.jpg",
+  "imageType": "jpg",
+  "title": "Lemon Pilaf Chicken",
+  "readyInMinutes": 45,
+  "servings": 4,
+  "sourceUrl": "https://www.foodista.com/recipe/RGX7LQVF/lemon-pilaf-chicken",
+  "vegetarian": false,
+  "vegan": false,
+  "glutenFree": true,
+  "dairyFree": true,
+  "veryHealthy": false,
+  "cheap": false,
+  "veryPopular": false,
+  "sustainable": false,
+  "lowFodmap": false,
+  "weightWatcherSmartPoints": 2,
+  "gaps": "no",
+  "preparationMinutes": null,
+  "cookingMinutes": null,
+  "aggregateLikes": 2,
+  "healthScore": 38.0,
+  "creditsText": "Foodista.com \u2013 The Cooking Encyclopedia Everyone Can Edit",
+  "license": "CC BY 3.0",
+  "sourceName": "Foodista",
+  "pricePerServing": 52.25,
+  "extendedIngredients": [
+    {
+      "id": 11090,
+      "aisle": "Produce",
+      "image": "broccoli.jpg",
+      "consistency": "SOLID",
+      "name": "broccoli flowerets",
+      "nameClean": "broccoli flowerets",
+      "original": "2 cups broccoli flowerets",
+      "originalName": "broccoli flowerets",
+      "amount": 2.0,
+      "unit": "cups",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 2.0,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 176.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 5114,
+      "aisle": "Meat",
+      "image": "rotisserie-chicken.png",
+      "consistency": "SOLID",
+      "name": "chicken",
+      "nameClean": "chicken",
+      "original": "1 1/2 cups cooked chicken chopped",
+      "originalName": "cooked chicken chopped",
+      "amount": 1.5,
+      "unit": "cups",
+      "meta": [
+        "cooked",
+        "chopped"
+      ],
+      "measures": {
+        "us": {
+          "amount": 1.5,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 210.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 9152,
+      "aisle": "Produce",
+      "image": "lemon-juice.jpg",
+      "consistency": "LIQUID",
+      "name": "lemon juice",
+      "nameClean": "lemon juice",
+      "original": "3 tablespoons fresh lemon juice",
+      "originalName": "fresh lemon juice",
+      "amount": 3.0,
+      "unit": "tablespoons",
+      "meta": [
+        "fresh"
+      ],
+      "measures": {
+        "us": {
+          "amount": 3.0,
+          "unitShort": "Tbsps",
+          "unitLong": "Tbsps"
+        },
+        "metric": {
+          "amount": 3.0,
+          "unitShort": "Tbsps",
+          "unitLong": "Tbsps"
+        }
+      }
+    },
+    {
+      "id": 9156,
+      "aisle": "Produce",
+      "image": "zest-lemon.jpg",
+      "consistency": "SOLID",
+      "name": "lemon peel",
+      "nameClean": "lemon peel",
+      "original": "1 teaspoon grated lemon peel",
+      "originalName": "grated lemon peel",
+      "amount": 1.0,
+      "unit": "teaspoon",
+      "meta": [
+        "grated"
+      ],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "tsp",
+          "unitLong": "teaspoon"
+        },
+        "metric": {
+          "amount": 1.0,
+          "unitShort": "tsp",
+          "unitLong": "teaspoon"
+        }
+      }
+    },
+    {
+      "id": 4053,
+      "aisle": "Oil, Vinegar, Salad Dressing",
+      "image": "olive-oil.jpg",
+      "consistency": "LIQUID",
+      "name": "olive oil",
+      "nameClean": "olive oil",
+      "original": "1 tablespoon olive oil",
+      "originalName": "olive oil",
+      "amount": 1.0,
+      "unit": "tablespoon",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "Tbsp",
+          "unitLong": "Tbsp"
+        },
+        "metric": {
+          "amount": 1.0,
+          "unitShort": "Tbsp",
+          "unitLong": "Tbsp"
+        }
+      }
+    },
+    {
+      "id": 20444,
+      "aisle": "Pasta and Rice",
+      "image": "uncooked-white-rice.png",
+      "consistency": "SOLID",
+      "name": "pkt near east rice pilaf see note",
+      "nameClean": "pkt near east rice pilaf see note",
+      "original": "1 pkt Near East Rice Pilaf see note",
+      "originalName": "pkt Near East Rice Pilaf see note",
+      "amount": 1.0,
+      "unit": "",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "",
+          "unitLong": ""
+        },
+        "metric": {
+          "amount": 1.0,
+          "unitShort": "",
+          "unitLong": ""
+        }
+      }
+    }
+  ],
+  "summary": "If you want to add more <b>gluten free and dairy free</b> recipes to your recipe box, Lemon Pilaf Chicken might be a recipe you should try. For <b>52 cents per serving</b>, you get a main course that serves 4. One portion of this dish contains around <b>14g of protein</b>, <b>7g of fat</b>, and a total of <b>138 calories</b>. If you have pkt near east rice pilaf see note, chicken, lemon juice, and a few other ingredients on hand, you can make it. It is brought to you by Foodista. 2 people found this recipe to be yummy and satisfying. From preparation to the plate, this recipe takes about <b>45 minutes</b>. Taking all factors into account, this recipe <b>earns a spoonacular score of 83%</b>, which is awesome. Users who liked this recipe also liked <a href=\"https://spoonacular.com/recipes/lemon-pilaf-chicken-1366787\">Lemon Pilaf Chicken</a>, <a href=\"https://spoonacular.com/recipes/chicken-pilaf-with-pistachios-lemon-513563\">Chicken pilaf with pistachios & lemon</a>, and <a href=\"https://spoonacular.com/recipes/pan-seared-chicken-with-tender-leek-lemon-rice-pilaf-and-whatever-your-garden-grows-salad-287910\">Pan Seared Chicken with Tender Leek, Lemon Rice Pilaf, and Whatever Your Garden Grows Salad</a>.",
+  "cuisines": [],
+  "dishTypes": [
+    "side dish",
+    "lunch",
+    "main course",
+    "main dish",
+    "dinner"
+  ],
+  "diets": [
+    "gluten free",
+    "dairy free"
+  ],
+  "occasions": [],
+  "winePairing": {
+    "pairedWines": [],
+    "pairingText": "",
+    "productMatches": []
+  },
+  "instructions": "<ol><li>In large skillet bring 2 cups water, olive oil, lemon juice and spice sack to a boil. Stir in chicken and rice pilaf. Reduce heat and simmer for 10 minutes. Add broccoli and grated lemon peel. Simmer for 8 to 10 minutes, or until all water is absorbed.</li><li>NOTES : For a colorful twist, substitute Near East Chicken Flavor Pilaf.</li></ol>",
+  "analyzedInstructions": [
+    {
+      "name": "",
+      "steps": [
+        {
+          "number": 1,
+          "step": "In large skillet bring 2 cups water, olive oil, lemon juice and spice sack to a boil. Stir in chicken and rice pilaf. Reduce heat and simmer for 10 minutes.",
+          "ingredients": [
+            {
+              "id": 9152,
+              "name": "lemon juice",
+              "localizedName": "lemon juice",
+              "image": "lemon-juice.jpg"
+            },
+            {
+              "id": 4053,
+              "name": "olive oil",
+              "localizedName": "olive oil",
+              "image": "olive-oil.jpg"
+            },
+            {
+              "id": 0,
+              "name": "chicken",
+              "localizedName": "chicken",
+              "image": "https://spoonacular.com/cdn/ingredients_100x100/whole-chicken.jpg"
+            },
+            {
+              "id": 14412,
+              "name": "water",
+              "localizedName": "water",
+              "image": "water.png"
+            },
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [
+            {
+              "id": 404645,
+              "name": "frying pan",
+              "localizedName": "frying pan",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/pan.png"
+            }
+          ],
+          "length": {
+            "number": 10,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 2,
+          "step": "Add broccoli and grated lemon peel. Simmer for 8 to 10 minutes, or until all water is absorbed.NOTES : For a colorful twist, substitute Near East Chicken Flavor Pilaf.",
+          "ingredients": [
+            {
+              "id": 9156,
+              "name": "lemon peel",
+              "localizedName": "lemon peel",
+              "image": "zest-lemon.jpg"
+            },
+            {
+              "id": 11090,
+              "name": "broccoli",
+              "localizedName": "broccoli",
+              "image": "broccoli.jpg"
+            },
+            {
+              "id": 0,
+              "name": "chicken",
+              "localizedName": "chicken",
+              "image": "https://spoonacular.com/cdn/ingredients_100x100/whole-chicken.jpg"
+            },
+            {
+              "id": 14412,
+              "name": "water",
+              "localizedName": "water",
+              "image": "water.png"
+            }
+          ],
+          "equipment": [],
+          "length": {
+            "number": 8,
+            "unit": "minutes"
+          }
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "spoonacularScore": 85.63931274414062,
+  "spoonacularSourceUrl": "https://spoonacular.com/lemon-pilaf-chicken-649733"
+}

@@ -1,0 +1,19 @@
+{
+  "id": 1001,
+  "title": "Nutella Rice Pudding",
+  "image": "https://img.spoonacular.com/recipes/1001-556x370.jpg",
+  "readyInMinutes": 30,
+  "servings": 4,
+  "sourceUrl": "https://example.com/nutella-rice-pudding",
+  "extendedIngredients": [
+    {"name": "jasmine rice", "original": "1 cup jasmine rice"},
+    {"name": "nutella", "original": "2 tbsp Nutella"},
+    {"name": "sugar", "original": "1/4 cup sugar"}
+  ],
+  "analyzedInstructions": [
+    {"name": "", "steps": [
+      {"number": 1, "step": "Cook the rice."},
+      {"number": 2, "step": "Stir in the Nutella and sugar."}
+    ]}
+  ]
+}

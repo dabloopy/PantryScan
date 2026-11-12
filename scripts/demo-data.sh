@@ -49,11 +49,11 @@ echo "Scanned 3017620422003 (Nutella) from Open Food Facts"
 
 # 5. Add something by hand that passes.
 post "/profiles/$profile_id/pantry" \
-    --data-urlencode 'name=Jasmine rice' \
+    --data-urlencode 'name=Rice' \
     --data-urlencode 'ingredients=rice' \
     --data-urlencode 'quantity=1' \
     --data-urlencode 'unit=kg' > /dev/null
-echo "Added Jasmine rice by hand"
+echo "Added Rice by hand"
 
 echo
 echo "Open: $BASE/profiles/$profile_id/pantry"

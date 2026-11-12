@@ -1,0 +1,214 @@
+{
+  "id": 648742,
+  "image": "https://img.spoonacular.com/recipes/648742-556x370.jpg",
+  "imageType": "jpg",
+  "title": "Kappa Maki",
+  "readyInMinutes": 45,
+  "servings": 8,
+  "sourceUrl": "https://www.foodista.com/recipe/VJ3JTZWL/kappa-maki",
+  "vegetarian": false,
+  "vegan": false,
+  "glutenFree": true,
+  "dairyFree": true,
+  "veryHealthy": false,
+  "cheap": false,
+  "veryPopular": false,
+  "sustainable": false,
+  "lowFodmap": true,
+  "weightWatcherSmartPoints": 9,
+  "gaps": "no",
+  "preparationMinutes": null,
+  "cookingMinutes": null,
+  "aggregateLikes": 1,
+  "healthScore": 19.0,
+  "creditsText": "Foodista.com \u2013 The Cooking Encyclopedia Everyone Can Edit",
+  "license": "CC BY 3.0",
+  "sourceName": "Foodista",
+  "pricePerServing": 72.94,
+  "extendedIngredients": [
+    {
+      "id": 11206,
+      "aisle": "Produce",
+      "image": "cucumber.jpg",
+      "consistency": "SOLID",
+      "name": "japanese cucumber",
+      "nameClean": "japanese cucumber",
+      "original": "2 Japanese cucumber, cut into long sticks",
+      "originalName": "Japanese cucumber, cut into long sticks",
+      "amount": 2.0,
+      "unit": "",
+      "meta": [
+        "cut into long sticks"
+      ],
+      "measures": {
+        "us": {
+          "amount": 2.0,
+          "unitShort": "",
+          "unitLong": ""
+        },
+        "metric": {
+          "amount": 2.0,
+          "unitShort": "",
+          "unitLong": ""
+        }
+      }
+    },
+    {
+      "id": 11446,
+      "aisle": "Ethnic Foods",
+      "image": "nori.jpg",
+      "consistency": "SOLID",
+      "name": "of nori",
+      "nameClean": "of nori",
+      "original": "4 inches sheets of nori (dried seaweed), cut half",
+      "originalName": "inches sheets of nori (dried seaweed), cut half",
+      "amount": 4.0,
+      "unit": "inches sheets",
+      "meta": [
+        "dried",
+        "seaweed"
+      ],
+      "measures": {
+        "us": {
+          "amount": 4.0,
+          "unitShort": "inches sheets",
+          "unitLong": "inches sheets"
+        },
+        "metric": {
+          "amount": 4.0,
+          "unitShort": "inches sheets",
+          "unitLong": "inches sheets"
+        }
+      }
+    },
+    {
+      "id": 10220054,
+      "aisle": "Pasta and Rice",
+      "image": "uncooked-white-rice.png",
+      "consistency": "SOLID",
+      "name": "sushi rice",
+      "nameClean": "sushi rice",
+      "original": "4 cups sushi rice",
+      "originalName": "sushi rice",
+      "amount": 4.0,
+      "unit": "cups",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 4.0,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 740.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    }
+  ],
+  "summary": "If you have around <b>45 minutes</b> to spend in the kitchen, Kappa Maki might be an awesome <b>gluten free, dairy free, lacto ovo vegetarian, and fodmap friendly</b> recipe to try. This recipe makes 8 servings with <b>352 calories</b>, <b>7g of protein</b>, and <b>1g of fat</b> each. For <b>73 cents per serving</b>, this recipe <b>covers 8%</b> of your daily requirements of vitamins and minerals. 1 person found this recipe to be scrumptious and satisfying. It works well as a side dish. A mixture of japanese cucumber, of nori, sushi rice, and a handful of other ingredients are all it takes to make this recipe so delicious. It is brought to you by Foodista. Overall, this recipe earns a <b>solid spoonacular score of 69%</b>. If you like this recipe, you might also like recipes such as <a href=\"https://spoonacular.com/recipes/kappa-maki-cucumber-sushi-roll-565133\">Kappa Maki (Cucumber Sushi Roll)</a>, <a href=\"https://spoonacular.com/recipes/live-sigma-kappa-texas-caviar-508442\">Live Sigma Kappa \u2013 Texas Caviar</a>, and <a href=\"https://spoonacular.com/recipes/live-sigma-kappa-elvis-cookies-508466\">Live Sigma Kappa \u2013 Elvis Cookies</a>.",
+  "cuisines": [],
+  "dishTypes": [
+    "side dish"
+  ],
+  "diets": [
+    "gluten free",
+    "dairy free",
+    "fodmap friendly"
+  ],
+  "occasions": [],
+  "winePairing": {
+    "pairedWines": [],
+    "pairingText": "",
+    "productMatches": []
+  },
+  "instructions": "<ol><li>Put a half-size nori on top of a bamboo mat (makisu). Spread a half cup of sushi rice on top. Place cucumber sticks lengthwise on the rice.</li><li>Roll up the bamboo mat, pressing forward to shape the sushi into a cylinder. Press the bamboo mat firmly with hands.</li><li>Unwrap the bamboo mat. Cut the sushi roll into bite-size pieces.</li></ol>",
+  "analyzedInstructions": [
+    {
+      "name": "",
+      "steps": [
+        {
+          "number": 1,
+          "step": "Put a half-size nori on top of a bamboo mat (makisu).",
+          "ingredients": [
+            {
+              "id": 11446,
+              "name": "nori",
+              "localizedName": "nori",
+              "image": "nori.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 2,
+          "step": "Spread a half cup of sushi rice on top.",
+          "ingredients": [
+            {
+              "id": 10220054,
+              "name": "sushi rice",
+              "localizedName": "sushi rice",
+              "image": "uncooked-white-rice.png"
+            },
+            {
+              "id": 0,
+              "name": "spread",
+              "localizedName": "spread",
+              "image": ""
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 3,
+          "step": "Place cucumber sticks lengthwise on the rice.",
+          "ingredients": [
+            {
+              "id": 11206,
+              "name": "cucumber",
+              "localizedName": "cucumber",
+              "image": "cucumber.jpg"
+            },
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 4,
+          "step": "Roll up the bamboo mat, pressing forward to shape the sushi into a cylinder. Press the bamboo mat firmly with hands.Unwrap the bamboo mat.",
+          "ingredients": [
+            {
+              "id": 0,
+              "name": "roll",
+              "localizedName": "roll",
+              "image": "dinner-yeast-rolls.jpg"
+            }
+          ],
+          "equipment": []
+        },
+        {
+          "number": 5,
+          "step": "Cut the sushi roll into bite-size pieces.",
+          "ingredients": [
+            {
+              "id": 0,
+              "name": "roll",
+              "localizedName": "roll",
+              "image": "dinner-yeast-rolls.jpg"
+            }
+          ],
+          "equipment": []
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "spoonacularScore": 73.48381042480469,
+  "spoonacularSourceUrl": "https://spoonacular.com/kappa-maki-648742"
+}
