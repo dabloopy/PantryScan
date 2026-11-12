@@ -16,12 +16,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Web-layer test: only the controller and the @ControllerAdvice classes are
- * loaded, no database, no AgentConfig. The AgentClient is a Mockito mock, so
- * these run with no key and no network and prove two things: the controller
- * shapes the JSON correctly, and an AgentException becomes a 502.
+ * Web-layer test: only the controller and the @ControllerAdvice classes are loaded into the test context.
+ * The AgentClient bean is replaced with a Mockito mock.
+ *
+ * pingReturnsModeAndReply() proves that the controller echoes the agent.mode property.
+ * The value is pinned with @TestPropertySource so a developer's local .env (which
+ * application.yml imports) can't change the outcome.
+ * agentFailureIs502() proves that an AgentException is converted to a 502.
  */
 @WebMvcTest(AgentApiController.class)
+@org.springframework.test.context.TestPropertySource(properties = "agent.mode=recorded")
 class AgentApiControllerTest {
 
     @Autowired
