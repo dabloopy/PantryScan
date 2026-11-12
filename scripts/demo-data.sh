@@ -55,5 +55,23 @@ post "/profiles/$profile_id/pantry" \
     --data-urlencode 'unit=kg' > /dev/null
 echo "Added Rice by hand"
 
+# 6. A few more hand-entered items so the agent has something to substitute
+#    with. Cucumber, lime and vegetable broth are safe stand-ins for ingredients
+#    the fixture recipes are missing. Whole milk is deliberate: it's a tempting
+#    swap for "coconut milk", but this profile is allergic to milk, so the
+#    agent's re-check must drop it — that's the hard constraint on display.
+add_item() {   # name, ingredients, quantity, unit
+    post "/profiles/$profile_id/pantry" \
+        --data-urlencode "name=$1" \
+        --data-urlencode "ingredients=$2" \
+        --data-urlencode "quantity=$3" \
+        --data-urlencode "unit=$4" > /dev/null
+    echo "Added $1 by hand"
+}
+add_item "Cucumber"        "cucumber"                "2"   "count"
+add_item "Lime"            "lime"                    "3"   "count"
+add_item "Vegetable broth" "water, vegetables, salt" "1"   "l"
+add_item "Whole milk"      "milk"                    "1"   "l"
+
 echo
 echo "Open: $BASE/profiles/$profile_id/pantry"
