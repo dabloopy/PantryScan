@@ -21,6 +21,9 @@
   <style>
     .swap { margin: 0.25rem 0 0.25rem 1rem; }
     #suggestions li { margin-bottom: 1rem; }
+    /* Same box as .card img in app.css, so a missing image keeps the card layout. */
+    .img-missing { height: 8rem; border-radius: 10px; background: var(--cream);
+                   display: flex; align-items: center; justify-content: center; margin: 0; }
   </style>
 </head>
 <body>
@@ -76,6 +79,8 @@
       const img = el("img");
       img.src = r.image;          // a URL from Spoonacular; the browser treats it as an image, not code
       img.alt = "";
+      // Spoonacular has no image for some recipes (404), and none load offline.
+      img.onerror = () => img.replaceWith(el("p", "Image not available", "muted img-missing"));
       card.appendChild(img);
     }
     const title = el("h3", r.title);
