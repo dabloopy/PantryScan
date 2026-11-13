@@ -1,0 +1,341 @@
+{
+  "id": 637095,
+  "image": "https://img.spoonacular.com/recipes/637095-556x370.jpg",
+  "imageType": "jpg",
+  "title": "Cardamon Infused Black Rice Pudding with Coconut Milk",
+  "readyInMinutes": 45,
+  "servings": 4,
+  "sourceUrl": "https://www.foodista.com/recipe/PQMPK3Y5/cardamon-infused-black-rice-pudding-with-coconut-milk",
+  "vegetarian": true,
+  "vegan": true,
+  "glutenFree": true,
+  "dairyFree": true,
+  "veryHealthy": false,
+  "cheap": false,
+  "veryPopular": false,
+  "sustainable": false,
+  "lowFodmap": true,
+  "weightWatcherSmartPoints": 12,
+  "gaps": "no",
+  "preparationMinutes": null,
+  "cookingMinutes": null,
+  "aggregateLikes": 1,
+  "healthScore": 1.0,
+  "creditsText": "Foodista.com \u2013 The Cooking Encyclopedia Everyone Can Edit",
+  "license": "CC BY 3.0",
+  "sourceName": "Foodista",
+  "pricePerServing": 87.36,
+  "extendedIngredients": [
+    {
+      "id": 10020036,
+      "aisle": "Pasta and Rice",
+      "image": "black-rice.jpg",
+      "consistency": "SOLID",
+      "name": "rice",
+      "nameClean": "rice",
+      "original": "1\u20443 cup long-grain black rice",
+      "originalName": "long-grain black rice",
+      "amount": 0.33333334,
+      "unit": "cup",
+      "meta": [
+        "long-grain",
+        "black"
+      ],
+      "measures": {
+        "us": {
+          "amount": 0.33333334,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 61.667,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 99009,
+      "aisle": "Canned and Jarred",
+      "image": "img.spoonacular.",
+      "consistency": "LIQUID",
+      "name": "coconut milk",
+      "nameClean": "coconut milk",
+      "original": "1 14-ounce cans light coconut milk",
+      "originalName": "light coconut milk",
+      "amount": 14.0,
+      "unit": "ounce",
+      "meta": [
+        "light",
+        "canned"
+      ],
+      "measures": {
+        "us": {
+          "amount": 14.0,
+          "unitShort": "oz",
+          "unitLong": "ounces"
+        },
+        "metric": {
+          "amount": 396.893,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 19334,
+      "aisle": "Baking",
+      "image": "light-brown-sugar.jpg",
+      "consistency": "SOLID",
+      "name": "brown sugar",
+      "nameClean": "brown sugar",
+      "original": "1\u20442 cup brown sugar",
+      "originalName": "brown sugar",
+      "amount": 0.5,
+      "unit": "cup",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 0.5,
+          "unitShort": "cups",
+          "unitLong": "cups"
+        },
+        "metric": {
+          "amount": 110.0,
+          "unitShort": "g",
+          "unitLong": "grams"
+        }
+      }
+    },
+    {
+      "id": 2047,
+      "aisle": "Spices and Seasonings",
+      "image": "salt.jpg",
+      "consistency": "SOLID",
+      "name": "salt",
+      "nameClean": "salt",
+      "original": "Pinch of salt",
+      "originalName": "Pinch of salt",
+      "amount": 1.0,
+      "unit": "pinch",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 1.0,
+          "unitShort": "pinch",
+          "unitLong": "pinch"
+        },
+        "metric": {
+          "amount": 1.0,
+          "unitShort": "pinch",
+          "unitLong": "pinch"
+        }
+      }
+    },
+    {
+      "id": 1002006,
+      "aisle": "Spices and Seasonings",
+      "image": "cardamom.jpg",
+      "consistency": "SOLID",
+      "name": "cardamon pods",
+      "nameClean": "cardamon pods",
+      "original": "A few cardamon pods, cinnamon sticks or saffron",
+      "originalName": "A few cardamon pods, cinnamon or saffron",
+      "amount": 3.0,
+      "unit": "sticks",
+      "meta": [],
+      "measures": {
+        "us": {
+          "amount": 3.0,
+          "unitShort": "sticks",
+          "unitLong": "sticks"
+        },
+        "metric": {
+          "amount": 3.0,
+          "unitShort": "sticks",
+          "unitLong": "sticks"
+        }
+      }
+    }
+  ],
+  "summary": "Cardamon Infused Black Rice Pudding with Coconut Milk takes roughly <b>45 minutes</b> from beginning to end. This dessert has <b>247 calories</b>, <b>1g of protein</b>, and <b>7g of fat</b> per serving. This recipe serves 4. For <b>87 cents per serving</b>, this recipe <b>covers 4%</b> of your daily requirements of vitamins and minerals. This recipe is liked by 1 foodies and cooks. A mixture of rice, coconut milk, salt, and a handful of other ingredients are all it takes to make this recipe so scrumptious. It is brought to you by Foodista. It is a good option if you're following a <b>gluten free, dairy free, lacto ovo vegetarian, and fodmap friendly</b> diet. Taking all factors into account, this recipe <b>earns a spoonacular score of 19%</b>, which is not so spectacular. <a href=\"https://spoonacular.com/recipes/rice-pudding-with-coconut-milk-309262\">Rice Pudding with Coconut Milk</a>, <a href=\"https://spoonacular.com/recipes/coconut-milk-rice-pudding-604699\">Coconut Milk Rice Pudding</a>, and <a href=\"https://spoonacular.com/recipes/coconut-milk-risotto-arborio-rice-pudding-639794\">Coconut milk risotto (Arborio rice pudding)</a> are very similar to this recipe.",
+  "cuisines": [],
+  "dishTypes": [
+    "dessert"
+  ],
+  "diets": [
+    "gluten free",
+    "dairy free",
+    "lacto ovo vegetarian",
+    "fodmap friendly",
+    "vegan"
+  ],
+  "occasions": [],
+  "winePairing": {
+    "pairedWines": [
+      "cream sherry",
+      "port wine",
+      "moscato dasti"
+    ],
+    "pairingText": "Cream Sherry, Port Wine, and Moscato d'Asti are great choices for Rice Pudding. A common wine pairing rule is to make sure your wine is sweeter than your food. Delicate desserts go well with Moscato d'Asti, nutty desserts with cream sherry, and caramel or chocolate desserts pair well with port. One wine you could try is NV Solera Cream Sherry. It has 4.5 out of 5 stars and a bottle costs about 17 dollars.",
+    "productMatches": [
+      {
+        "id": 428475,
+        "title": "NV Solera Cream Sherry",
+        "description": "The Solera Cream Sherry has a brilliant amber and deep copper hue. With butterscotch and pecan aromas, the sweet salted nut and brown spice aromas carry a complex caramel accent. A sweet entry leads to a rounded, lush, moderately full-bodied palate with a lengthy, flavorful finish.",
+        "price": "$16.99",
+        "imageUrl": "https://img.spoonacular.com/products/428475-312x231.jpg",
+        "averageRating": 0.8999999761581421,
+        "ratingCount": 4.0,
+        "score": 0.8231,
+        "link": "https://www.amazon.com/NV-Solera-Cream-Sherry-750/dp/B00HSME8OW?tag=spoonacular-20"
+      }
+    ]
+  },
+  "instructions": "Heat the oven to 300F. Put the rice in a food processor and pulse a few times to break the grains up a bit and scratch their hulls; dont overdo it, or youll pulverize them. This step is very very important.\nPut all the ingredients in a 2-quart ovenproof pot or Dutch oven. Stir a couple of times and put the pan in the oven, covered. Cook for 30 minutes, then stir.\nCook for 30 minutes more, and stir again. At this point the milk will have darkened a bit and should be bubbling, and the rice will have begun to swell.\nCook for 30 minutes more. The milk will be even darker, and the pudding will start to look more like rice than milk. Its almost done.\nReturn the mixture to the oven and check every 10 minutes, stirring gently each time you check.",
+  "analyzedInstructions": [
+    {
+      "name": "",
+      "steps": [
+        {
+          "number": 1,
+          "step": "Heat the oven to 300F.",
+          "ingredients": [],
+          "equipment": [
+            {
+              "id": 404784,
+              "name": "oven",
+              "localizedName": "oven",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/oven.jpg",
+              "temperature": {
+                "number": 300.0,
+                "unit": "Fahrenheit"
+              }
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "step": "Put the rice in a food processor and pulse a few times to break the grains up a bit and scratch their hulls; dont overdo it, or youll pulverize them. This step is very very important.",
+          "ingredients": [
+            {
+              "id": 0,
+              "name": "grains",
+              "localizedName": "grains",
+              "image": ""
+            },
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [
+            {
+              "id": 404771,
+              "name": "food processor",
+              "localizedName": "food processor",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/food-processor.png"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "step": "Put all the ingredients in a 2-quart ovenproof pot or Dutch oven. Stir a couple of times and put the pan in the oven, covered. Cook for 30 minutes, then stir.",
+          "ingredients": [],
+          "equipment": [
+            {
+              "id": 404667,
+              "name": "dutch oven",
+              "localizedName": "dutch oven",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/dutch-oven.jpg"
+            },
+            {
+              "id": 404784,
+              "name": "oven",
+              "localizedName": "oven",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/oven.jpg"
+            },
+            {
+              "id": 404645,
+              "name": "frying pan",
+              "localizedName": "frying pan",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/pan.png"
+            }
+          ],
+          "length": {
+            "number": 30,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 4,
+          "step": "Cook for 30 minutes more, and stir again. At this point the milk will have darkened a bit and should be bubbling, and the rice will have begun to swell.",
+          "ingredients": [
+            {
+              "id": 1077,
+              "name": "milk",
+              "localizedName": "milk",
+              "image": "milk.png"
+            },
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [],
+          "length": {
+            "number": 30,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 5,
+          "step": "Cook for 30 minutes more. The milk will be even darker, and the pudding will start to look more like rice than milk. Its almost done.",
+          "ingredients": [
+            {
+              "id": 1077,
+              "name": "milk",
+              "localizedName": "milk",
+              "image": "milk.png"
+            },
+            {
+              "id": 20444,
+              "name": "rice",
+              "localizedName": "rice",
+              "image": "uncooked-white-rice.png"
+            }
+          ],
+          "equipment": [],
+          "length": {
+            "number": 30,
+            "unit": "minutes"
+          }
+        },
+        {
+          "number": 6,
+          "step": "Return the mixture to the oven and check every 10 minutes, stirring gently each time you check.",
+          "ingredients": [],
+          "equipment": [
+            {
+              "id": 404784,
+              "name": "oven",
+              "localizedName": "oven",
+              "image": "https://spoonacular.com/cdn/equipment_100x100/oven.jpg"
+            }
+          ],
+          "length": {
+            "number": 10,
+            "unit": "minutes"
+          }
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "spoonacularScore": 28.87755012512207,
+  "spoonacularSourceUrl": "https://spoonacular.com/cardamon-infused-black-rice-pudding-with-coconut-milk-637095"
+}

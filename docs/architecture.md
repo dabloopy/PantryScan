@@ -1,16 +1,17 @@
 # Architecture
 
-PantryScan as of Milestone 1 (October 2026). 
-Describes the code as of current, not planned.
+PantryScan as of Sprint 4 (October 2026).
+Describes the code as it is, not as planned.
 
 ## Layers
 
 ```
  ┌─────────────────────────────────────────────────────────────┐
- │  web           ProfileController, PantryController          │  HTTP in, HTML out.
- │                Thymeleaf templates                          │  No rules live here.
- ├─────────────────────────────────────────────────────────────┤
- │  service       UserProfileService                           │  Use cases. Orchestrates
+ │  web           ProfileController, PantryController          │  HTTP in, HTML out
+ │                Thymeleaf templates                          │  (Thymeleaf) or JSON out
+ │                web.api: PantryApiController,                │  (/api). No rules
+ │                ApiExceptionHandler, response records        │  live here. ├─────────────────────────────────────────────────────────────┤
+ │  service       UserProfileService, PantryService            │  Use cases. Orchestrates
  │                SafetyChecker                                │  model + repository +
  │                NutritionalScorer (Nutri-Score)              │  external clients.
  │                OpenFoodFactsClient + Mapper                 │
@@ -39,9 +40,16 @@ What this buys us, concretely:
 - Swapping persistence (we already did once: JPA → hand-written JDBC in #30) touches only `repository`. The model classes didn't change except to gain an `id` field.
 - An external data source is just another `service` client. Open Food Facts is the first; Spoonacular (recipes) will be the second.
 
-Two places where we bent it, both deliberate:
+Both controllers go through a service: `ProfileController` → `UserProfileService`,
+`PantryController` → `PantryService`. A controller only translates HTTP (form
+fields in, redirect + flash out); the service loads, checks, saves, and throws
+`ProfileNotFoundException` / `PantryItemNotFoundException`, which carry
+`@ResponseStatus(NOT_FOUND)`. `PantryService.view()` returns one `PantryEntry`
+(item, verdict, rating) per row, the shape the JSON API will serialise.
 
-1. `PantryController` talks to `PantryItemRepository` and `OpenFoodFactsClient` directly rather than through a `PantryService`. The profile side has a service; the pantry side doesn't yet. Filed for Sprint 4; both controllers should look the same before the REST switch.
+Two places where we bent the rule, both deliberate:
+
+1. `NutritionalScorer` constructs its own `NutriScoreStandard` rather than having Spring inject a list. One standard today; the list exists so a second one is one new class.
 2. `SafetyChecker` is a `@Component` in `service`, but all its logic is in `model` (`Restriction.check`, `FoodLabel`, `Allergen.findIn`). It's a thin orchestrator so it can be injected; the rules it applies are framework-free.
 
 ## Data
@@ -72,11 +80,11 @@ No ORM. `JdbcClient` + Jackson for the JSONB columns. Flyway is the only thing t
 
 **Verdict.** `SafetyChecker` runs every rule (sorted, so output is deterministic) and collects every violation, not just the first. Hard violations → `problems`; soft → `warnings`. `SafetyVerdict.status` is `FAIL` if any problem exists, else `PASS`; `summary()` lists each problem with its reason ("contains milk ('parmesan')", "no ingredient list, so peanuts can't be ruled out").
 
-**Unknown ≠ safe.** A product with no ingredient list fails every allergen rule via `NO_INFO`. This is the right default for a scanned product: Open Food Facts had no label text, so we can't vouch for it. It is currently the *wrong* default for an item the user typed by hand with no ingredients, which fails everything too. Fixing that (distinguish scanned from manual) is a Sprint 4 issue.
+**Unknown ≠ safe.** A scanned product with no ingredient list fails every allergen rule via `NO_INFO`: Open Food Facts had no label text, so we can't vouch for it. Hand-entered items are different — if the user leaves the ingredients blank, `PantryService.addManually` uses the name as the ingredient list, so "Peanuts" still fails a nut-free profile and "Rice" passes. The rule applies to data we fetched, not to what the user typed and vouches for.
 
 **Recipes.** `check(recipe, profile, pantry)` checks each recipe line as a bare `FoodLabel`, and additionally checks any pantry product whose name matches the line (`sameFood`), because the product's label knows more than the recipe text does — "chocolate spread" says nothing, the Nutella label says milk. `sameFood` is deliberately loose (substring either way); Sprint 4 tightens it to whole-word.
 
-**Known gaps (all filed):** `declaredTraces` isn't persisted, so "may contain" is lost after reload; `sameFood` and dislikes match substrings ("butter" ~ "peanut butter", "rice" ~ "licorice"); hand-entered items hit `NO_INFO`.
+**Known gaps (all filed):** `declaredTraces` isn't persisted, so "may contain" is lost after reload; `sameFood` and dislikes match substrings ("butter" ~ "peanut butter", "rice" ~ "licorice").
 
 ## Nutrition scoring
 
@@ -84,9 +92,17 @@ No ORM. `JdbcClient` + Jackson for the JSONB columns. Flyway is the only thing t
 
 ## Web
 
-Server-rendered Thymeleaf, three templates, post-redirect-get everywhere, flash attributes for one-shot messages. No login: the profile id in the URL is the user. Unknown ids are 404s (`ProfileNotFoundException` carries `@ResponseStatus(NOT_FOUND)`; `PantryController` throws `ResponseStatusException`).
+Server-rendered Thymeleaf, three templates, post-redirect-get everywhere, flash attributes for one-shot messages. No login: the profile id in the URL is the user. Unknown ids are 404s: `ProfileNotFoundException` and `PantryItemNotFoundException` both carry `@ResponseStatus(NOT_FOUND)`, so no controller catches anything.
 
-Chosen for Milestone 1 because it was the fastest route to "someone outside the team can use it". The plan is REST endpoints (`@RestController`, JSON) with a static HTML + `fetch()` front end, so the Milestone 3 agent and any mobile client speak the same API the pages do.
+Two web styles coexist during Sprints 4–6. `web` holds the Thymeleaf pages from
+Milestone 1. `web.api` holds `@RestController`s returning JSON: `/api/profiles/{id}/pantry`
+is the first. Every `/api` error has one shape, `{"status": 404, "message": "..."}`,
+produced by `ApiExceptionHandler`, a `@RestControllerAdvice` scoped with
+`basePackageClasses` to `web.api` only, so the Thymeleaf controllers keep Boot's default
+error page. Response bodies are records in `web.api.response` built from service results;
+domain objects never go on the wire. `static/api.js` is the one fetch wrapper the pages use;
+it throws an `Error` carrying the server's message on any non-2xx. New pages (recipes,
+agent) are built on this API; the pantry and profile pages are converted last, after which the advice scope and the Thymeleaf dependency both go.
 
 ## Testing strategy
 
@@ -94,13 +110,15 @@ Chosen for Milestone 1 because it was the fastest route to "someone outside the 
 |---|---|---|
 | model, safety, nutrition | plain JUnit | nothing |
 | web | `@WebMvcTest`, services mocked, real Thymeleaf rendering | nothing |
+| `web.api` | `@WebMvcTest` + `jsonPath`; the advice is picked up by the slice automatically | nothing |
+| `PantryService` | plain Mockito: repositories and HTTP client mocked, `SafetyChecker` and `NutritionalScorer` real | nothing |
 | repository, `UserProfileService` | `@JdbcTest` + Testcontainers, rolled-back transactions | Docker |
 | Open Food Facts client | `@RestClientTest` + `MockRestServiceServer` with a captured real response | nothing |
 
-`mvn verify` runs all of it; CI runs `mvn verify` on every PR. 150-ish tests at M1.
+`mvn verify` runs all of it; CI runs `mvn verify` on every PR. 165 tests after Sprint 4's `PantryService` and API groundwork PRs (150 at M1).
 
 ## What's next
 
-- **Sprint 4** — hardening listed above, `PantryService`, REST + JS.
+- **Sprint 4** — `PantryService` ✓, hand-entered items ✓, API groundwork ✓; remaining: traces V2, atomic profile save, `sameFood` whole-word, `container_name`. REST + JS conversion of the existing pages.
 - **Milestone 2** — recipes from Spoonacular into the `recipe` table; "what can I make from my pantry" with missing-ingredient analysis; `SafetyChecker.check(recipe, profile, pantry)` already exists for it.
 - **Milestone 3** — an agent that plans meals under the same deterministic safety check. The agent proposes; `SafetyChecker` disposes.

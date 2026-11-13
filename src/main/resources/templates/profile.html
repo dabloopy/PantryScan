@@ -1,57 +1,84 @@
 <!doctype html>
+<!--/*
+  Profile page (ProfileController.show → "profile").
+  Model: profile, allAllergens, allDiets, allergies, diets, dislikes.
+  Flash: message / error from the last POST.
+  Behaviour is unchanged from the first version: one form, saved as a whole.
+*/-->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${profile.name} + ' · Profile'">Profile</title>
+  <link rel="stylesheet" th:href="@{/app.css}" href="/app.css">
   <style>
-    .flash { background: #eef; padding: 6px 10px; }
-    .warn  { background: #fee; padding: 6px 10px; }
-    fieldset { margin-bottom: 12px; }
-    fieldset label { display: inline-block; min-width: 11em; }
+    fieldset label { min-width: 11em; }
+    .danger-zone { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
   </style>
 </head>
 <body>
-  <p><a th:href="@{/}">all profiles</a> · <a th:href="@{/profiles/{id}/pantry(id=${profile.id})}">pantry →</a></p>
-  <h1 th:text="${profile.name}">Profile</h1>
+<div class="page">
 
-  <!-- One-shot messages from the last POST (flash attributes) -->
-  <p class="flash" th:if="${message}" th:text="${message}"></p>
-  <p class="warn" th:if="${error}" th:text="${error}"></p>
+  <nav class="nav">
+    <a class="brand" th:href="@{/}">PantryScan</a>
+    <ul>
+      <li><a th:href="@{/}">Profiles</a></li>
+      <li><a class="active" th:href="@{/profiles/{id}(id=${profile.id})}">Profile</a></li>
+      <li><a th:href="@{/profiles/{id}/pantry(id=${profile.id})}">Pantry</a></li>
+      <li><a th:href="@{/recipes.html(profile=${profile.id})}">Recipes</a></li>
+    </ul>
+  </nav>
 
-  <!-- One form, saved as a whole: unticked boxes mean "not any more" -->
-  <form th:action="@{/profiles/{id}(id=${profile.id})}" method="post">
-    <p><label>Name <input name="name" required th:value="${profile.name}"></label></p>
+  <section class="wrap">
+    <h1 th:text="${profile.name}">Profile</h1>
+    <p class="muted">Allergies and diets are hard rules: anything that breaks one fails.
+      Dislikes only push recipes down the list.</p>
 
-    <fieldset>
-      <legend>Allergies</legend>
-      <label th:each="a : ${allAllergens}">
-        <input type="checkbox" name="allergies" th:value="${a.name()}" th:checked="${allergies.contains(a)}">
-        <span th:text="${a.displayName()}">allergen</span>
-      </label>
-    </fieldset>
+    <!--/* One-shot messages from the last POST (flash attributes) */-->
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="warn" th:if="${error}" th:text="${error}"></p>
 
-    <fieldset>
-      <legend>Diets</legend>
-      <label th:each="d : ${allDiets}" th:title="${d.description()}">
-        <input type="checkbox" name="diets" th:value="${d.name()}" th:checked="${diets.contains(d)}">
-        <span th:text="${#strings.replace(#strings.toLowerCase(d.name()), '_', ' ')}">diet</span>
-      </label>
-      <p><small>Kosher and halal are saved but can't be checked yet (no certification data).</small></p>
-    </fieldset>
+    <!--/* One form, saved as a whole: unticked boxes mean "not any more" */-->
+    <form th:action="@{/profiles/{id}(id=${profile.id})}" method="post">
+      <p><label>Name <input name="name" required th:value="${profile.name}"></label></p>
 
-    <fieldset>
-      <legend>Dislikes</legend>
-      <label>Ingredients (comma-separated)
-        <input name="dislikes" size="50" th:value="${dislikes}" placeholder="cilantro, olives"></label>
-    </fieldset>
+      <fieldset>
+        <legend>Allergies</legend>
+        <label th:each="a : ${allAllergens}">
+          <input type="checkbox" name="allergies" th:value="${a.name()}" th:checked="${allergies.contains(a)}">
+          <span th:text="${a.displayName()}">allergen</span>
+        </label>
+      </fieldset>
 
-    <button type="submit">Save</button>
-  </form>
+      <fieldset>
+        <legend>Diets</legend>
+        <label th:each="d : ${allDiets}" th:title="${d.description()}">
+          <input type="checkbox" name="diets" th:value="${d.name()}" th:checked="${diets.contains(d)}">
+          <span th:text="${#strings.replace(#strings.toLowerCase(d.name()), '_', ' ')}">diet</span>
+        </label>
+        <p><small>Kosher and halal are saved but can't be checked yet (no certification data).</small></p>
+      </fieldset>
 
-  <h2>Delete profile</h2>
-  <form th:action="@{/profiles/{id}/delete(id=${profile.id})}" method="post"
-        onsubmit="return confirm('Delete this profile and its whole pantry?');">
-    <button type="submit">Delete</button>
-  </form>
+      <fieldset>
+        <legend>Dislikes</legend>
+        <label>Ingredients (comma-separated)
+          <input name="dislikes" size="50" th:value="${dislikes}" placeholder="cilantro, olives"></label>
+      </fieldset>
+
+      <button type="submit">Save</button>
+      <a class="btn ghost" th:href="@{/profiles/{id}/pantry(id=${profile.id})}">Go to pantry →</a>
+    </form>
+
+    <div class="danger-zone">
+      <h3>Delete profile</h3>
+      <p class="muted">Removes the profile and its whole pantry.</p>
+      <form th:action="@{/profiles/{id}/delete(id=${profile.id})}" method="post"
+            onsubmit="return confirm('Delete this profile and its whole pantry?');">
+        <button type="submit" class="danger small">Delete</button>
+      </form>
+    </div>
+  </section>
+
+</div>
 </body>
 </html>

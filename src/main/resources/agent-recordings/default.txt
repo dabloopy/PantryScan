@@ -1,0 +1,26 @@
+{"suggestions":[
+  {"recipeId":648742,
+   "reason":"Sushi rice and cucumber are already on hand; only nori is missing, so this is the closest match to your pantry.",
+   "substitutions":[
+     {"missing":"japanese cucumber","useInstead":"Cucumber","note":"Regular cucumber works well; peel and seed it for a similar texture."}
+   ]},
+  {"recipeId":649733,
+   "reason":"Rice pilaf and lime cover part of the recipe, but chicken and broccoli still need buying. Check the pilaf packet for milk.",
+   "substitutions":[
+     {"missing":"lemon juice","useInstead":"Lime","note":"Lime juice gives a similar bright acidity."},
+     {"missing":"lemon peel","useInstead":"Lime","note":"Lime zest can replace lemon peel for citrus flavor."},
+     {"missing":"chicken","useInstead":"Vegetable broth","note":"Adds liquid and flavor but not protein; the dish will be meatless."}
+   ]},
+  {"recipeId":716311,
+   "reason":"Rice is the base, and vegetable broth and cucumber can cover some items, but mango and scotch bonnet are still needed.",
+   "substitutions":[
+     {"missing":"chicken stock","useInstead":"Vegetable broth","note":"Good swap for stock as the cooking liquid, giving a lighter flavor."},
+     {"missing":"vegetables","useInstead":"Cucumber","note":"Adds a crisp, fresh bite; cook briefly so it keeps some crunch."}
+   ]},
+  {"recipeId":660701,
+   "reason":"Only rice matches. Black-eyed peas, bacon, onion, and rosemary are all missing, so it needs the most shopping.",
+   "substitutions":[]},
+  {"recipeId":624304,
+   "reason":"Only ponni rice matches. Fenugreek and urad dal are needed and have no pantry substitute, making it the weakest fit.",
+   "substitutions":[]}
+]}

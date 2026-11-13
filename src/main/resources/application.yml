@@ -30,6 +30,17 @@ openfoodfacts:
   base-url: https://world.openfoodfacts.org
   user-agent: PantryScan/0.1 (https://github.com/dabloopy/PantryScan)
 
+# Spoonacular recipes. Put SPOONACULAR_API_KEY=... in .env (never commit it).
+# A blank key is fine at startup; recipe searches return 502 until it's set.
+spoonacular:
+  # live     -> call Spoonacular (needs SPOONACULAR_API_KEY)
+  # fixtures -> serve recorded responses from the classpath; no key, no network.
+  # Defaults to fixtures so a fresh clone and the demo work without a key.
+  mode: ${SPOONACULAR_MODE:fixtures}
+  fixtures-dir: spoonacular-fixtures
+  base-url: https://api.spoonacular.com
+  api-key: ${SPOONACULAR_API_KEY:}
+
 management:
   endpoints:
     web:
@@ -41,3 +52,12 @@ management:
     health:
       # Show the component breakdown (db: UP, diskSpace: UP) not just "UP".
       show-details: always
+
+agent:
+  # live     -> call Anthropic (needs ANTHROPIC_API_KEY)
+  # recorded -> serve a saved response from the classpath; no key, no network.
+  # Defaults to recorded so a fresh clone and the demo work without a key.
+  mode: ${AGENT_MODE:recorded}
+  model: ${AGENT_MODEL:claude-haiku-5-5}
+  max-tokens: 2048
+  api-key: ${ANTHROPIC_API_KEY:}

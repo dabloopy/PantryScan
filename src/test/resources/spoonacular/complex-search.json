@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "id": 716429,
+      "title": "Fried Rice with Egg",
+      "image": "https://img.spoonacular.com/recipes/716429-312x231.jpg",
+      "imageType": "jpg",
+      "readyInMinutes": 20,
+      "servings": 2,
+      "sourceUrl": "https://example.com/fried-rice",
+      "usedIngredientCount": 2,
+      "missedIngredientCount": 1,
+      "usedIngredients": [
+        {"id": 1123, "amount": 2.0, "unit": "", "name": "egg", "original": "2 eggs", "aisle": "Milk, Eggs, Other Dairy"},
+        {"id": 20444, "amount": 2.0, "unit": "cups", "name": "rice", "original": "2 cups cooked rice", "aisle": "Pasta and Rice"}
+      ],
+      "missedIngredients": [
+        {"id": 11291, "amount": 2.0, "unit": "", "name": "green onions", "original": "2 green onions, sliced", "aisle": "Produce"}
+      ],
+      "unusedIngredients": [],
+      "likes": 0
+    },
+    {
+      "id": 642583,
+      "title": "Egg Drop Soup",
+      "image": "https://img.spoonacular.com/recipes/642583-312x231.jpg",
+      "imageType": "jpg",
+      "readyInMinutes": 15,
+      "usedIngredientCount": 1,
+      "missedIngredientCount": 2,
+      "usedIngredients": [
+        {"id": 1123, "amount": 2.0, "unit": "", "name": "egg", "original": "2 eggs, beaten"}
+      ],
+      "missedIngredients": [
+        {"id": 6194, "amount": 4.0, "unit": "cups", "name": "chicken broth", "original": "4 cups chicken broth"},
+        {"id": 11215, "amount": 1.0, "unit": "clove", "name": "garlic", "original": "1 clove garlic"}
+      ],
+      "unusedIngredients": [
+        {"id": 20444, "amount": 1.0, "unit": "serving", "name": "rice", "original": "rice"}
+      ],
+      "likes": 0
+    }
+  ],
+  "offset": 0,
+  "number": 10,
+  "totalResults": 2
+}

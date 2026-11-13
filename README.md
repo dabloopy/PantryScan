@@ -47,8 +47,13 @@ A local Postgres (Homebrew, Postgres.app) will be on 5432 and the app will conne
 | `/` | Pick a profile or create one |
 | `/profiles/{id}` | Allergies (the 14 EU-declared allergens), diets, comma-separated dislikes. Saved as a whole: untick to remove |
 | `/profiles/{id}/pantry` | Scan a barcode or add by hand; each item shows PASS/FAIL against that profile; change quantity/unit; remove |
+| `/recipes.html?profile={id}` | Recipes that use the pantry, each with our own PASS/FAIL verdict and the exact ingredient that broke a rule. "Ask the agent" ranks the PASS recipes and proposes pantry-based substitutions for what's missing |
 
-There is no login in Milestone 1 — the profile id in the URL is the user.
+JSON behind the pages: `GET /api/profiles/{id}/pantry`, `/recipes`, `/suggestions`; `GET /api/recipes/search?ingredients=egg,rice&profileId=1`; `GET /api/recipes/{id}`. Errors are `{"status", "message"}` (400/404/502).
+
+There is no login — the profile id in the URL is the user.
+
+**The model never decides safety.** Recipes are filtered by `SafetyChecker` before the agent sees them, and every substitution the agent returns is re-checked against the same rules; anything rejected is listed under `dropped`. The agent only ranks and suggests swaps — it is not asked for, and is told not to give, nutrition or medical advice.
 
 **Unknown ≠ safe.** A scanned product with no ingredient list fails every hard restriction rather than passing silently. Hand-entered items with no ingredients currently do the same; softening that for manual items is Sprint 4 work.
 
@@ -57,6 +62,23 @@ There is no login in Milestone 1 — the profile id in the URL is the user.
 Every setting is read in this order: shell environment variable → `.env` → default in `application.yml`. See `.env.example`. `.env` is gitignored. Spring loads it via `spring.config.import`; Docker Compose reads the same file, so the database and the app always agree.
 
 Open Food Facts needs no key, but requires a `User-Agent`; ours is set in `application.yml` under `openfoodfacts.user-agent`.
+
+### Offline vs. live
+
+Spoonacular and the agent each have an offline mode. Both are the default, so a fresh clone runs the whole demo with no API keys:
+
+| Setting in `.env` | Offline (default) | Live |
+|---|---|---|
+| `SPOONACULAR_MODE` | `fixtures`: recipe searches return responses recorded in `src/main/resources/spoonacular-fixtures/`. Every search returns the same demo recipes, whatever the pantry. | `live`: needs `SPOONACULAR_API_KEY` |
+| `AGENT_MODE` | `recorded`: returns `src/main/resources/agent-recordings/default.txt` | `live`: needs `ANTHROPIC_API_KEY` |
+
+The startup log says which mode each one is in (`Spoonacular mode: ...`, `Agent mode: ...`).
+
+Barcode scanning (Open Food Facts) has no offline mode, so `demo-data.sh` still needs network.
+
+To re-record the Spoonacular fixtures (for example, after changing the demo profile or pantry), put your key in `.env` and run `./scripts/capture-fixtures.sh`. It uses about 2 requests of quota.
+
+To re-record the agent reply, set `AGENT_MODE=live` with your key, run `scripts/demo-data.sh`, call `GET /api/profiles/{id}/suggestions`, and save the model's raw JSON (`recipeId`, `reason`, `substitutions` — no titles) as `agent-recordings/default.txt`. The recording is only valid for the fixture recipes and the demo profile's restrictions: the recipe ids it names must be PASS candidates, or `verify()` drops them.
 
 ## Project layout
 
