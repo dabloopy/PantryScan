@@ -18,23 +18,34 @@
   <meta charset="utf-8">
   <!--/* ${...} is a variable expression; + is string concat */-->
   <title th:text="${profile.name} + ' · Pantry'">Pantry</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/app.css}" href="/app.css">
   <style>
-    table { border-collapse: collapse; }
-    td, th { border: 1px solid #ccc; padding: 4px 8px; vertical-align: top; }
-    .pass { color: #176d2b; } .fail { color: #a11; white-space: pre-line; }
-    .flash { background: #eef; padding: 6px 10px; }
-    .warn  { background: #fee; padding: 6px 10px; }
-    form.inline { display: inline; }
+    .forms { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .forms form { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+    .forms h2 { font-size: 24px; }
+    td form input[type=number] { width: 5.5em; }
   </style>
 </head>
 <body>
+<div class="page">
 <!--/*
   @{...} is a link expression. {id} is a placeholder filled from the
   (id=...) part, URL-encoded. Safer than string-building the href.
 */-->
-<p><a th:href="@{/profiles/{id}(id=${profile.id})}">← profile</a> · <a th:href="@{/}">all profiles</a>
-   · <a th:href="@{/recipes.html(profile=${profile.id})}">recipes from this pantry →</a></p>
+<nav class="nav">
+  <a class="brand" th:href="@{/}">PantryScan</a>
+  <ul>
+    <li><a th:href="@{/}">Profiles</a></li>
+    <li><a th:href="@{/profiles/{id}(id=${profile.id})}">Profile</a></li>
+    <li><a class="active" th:href="@{/profiles/{id}/pantry(id=${profile.id})}">Pantry</a></li>
+    <li><a th:href="@{/recipes.html(profile=${profile.id})}">Recipes</a></li>
+  </ul>
+</nav>
+<section class="wrap">
 <h1 th:text="${profile.name} + '’s pantry'">Pantry</h1>
+<p class="muted">Each item is checked against this profile's rules the moment it's added.
+  <a th:href="@{/recipes.html(profile=${profile.id})}">See what you can cook →</a></p>
 
 <!--/*
   th:if removes the whole element when the expression is false/null.
@@ -52,14 +63,15 @@
   gives post-redirect-get: refreshing the page never re-submits.
   Input names (barcode, name, ...) must match the @RequestParam names.
 */-->
-<h2>Scan a barcode</h2>
+<div class="forms">
 <form th:action="@{/profiles/{id}/pantry/scan(id=${profile.id})}" method="post">
+<h2>Scan a barcode</h2>
   <label>Barcode <input name="barcode" required inputmode="numeric" placeholder="3017620422003"></label>
   <button type="submit">Look up</button>
 </form>
 
-<h2>Add by hand</h2>
 <form th:action="@{/profiles/{id}/pantry(id=${profile.id})}" method="post">
+<h2>Add by hand</h2>
   <label>Name <input name="name" required></label>
   <!--/* th:value pre-fills from the not-found flash; null -> empty field */-->
   <label>Barcode <input name="barcode" th:value="${notFound}"></label><br>
@@ -74,6 +86,7 @@
   </label>
   <button type="submit">Add</button>
 </form>
+</div>
 
 <h2>Items</h2>
 <!--/* th:unless is th:if negated. Exactly one of these two renders. */-->
@@ -128,16 +141,18 @@
           <option th:selected="${item.unit == 'g'}">g</option>
           <option th:selected="${item.unit == 'ml'}">ml</option>
         </select>
-        <button type="submit">Update quantity</button>
+        <button type="submit" class="ghost small">Update quantity</button>
       </form>
     </td>
     <td>
       <!--/* Delete is a POST, never a GET link -- links get prefetched and crawled */-->
       <form class="inline" th:action="@{/profiles/{p}/pantry/{i}/delete(p=${profile.id},i=${item.id})}" method="post">
-        <button type="submit">Remove</button>
+        <button type="submit" class="danger small">Remove</button>
       </form>
     </td>
   </tr>
 </table>
+</section>
+</div>
 </body>
 </html>
