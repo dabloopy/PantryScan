@@ -154,4 +154,8 @@ We used AI coding assistants (such as Claude Code) inside the repo. The assistan
 
 Product data from [Open Food Facts](https://world.openfoodfacts.org/), © Open Food Facts contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Nutri-Score thresholds from the 2023 algorithm published by Santé publique France.
 
+Recipe search by [Spoonacular](https://spoonacular.com/food-api). The ten recipes in `src/main/resources/spoonacular-fixtures/` are recorded API responses kept for the offline demo; each file carries its own `sourceName`, `sourceUrl` and `license` (Foodista CC BY 3.0, Afrolems CC BY 4.0, one under Spoonacular's terms). Recipe images are served from Spoonacular's CDN.
+
+Fonts: Bebas Neue and Poppins, SIL Open Font License 1.1 — see `src/main/resources/static/fonts/LICENSE-OFL.txt`.
+
 Brian Lopez and Justin Wong · University of San Francisco, 2026
