@@ -32,7 +32,7 @@ Recipes page. Say what happened before the page rendered:
 2. Spoonacular is asked for recipes using the rest (fixture mode: ten recorded rice recipes).
 3. Every recipe's ingredient lines go through `SafetyChecker`: 5 PASS, 5 FAIL, each FAIL with the exact line that broke which rule.
 
-Worth pointing at: coconut milk fails twice (keyword "milk" and the EU-14 tree-nut class). Conservative on purpose.
+Worth pointing at: coconut milk fails twice — the milk allergy via the keyword "milk", and nut-free via the tree-nut keyword "nut milk" (the false-friend mask for "coconut milk" exists only on the milk allergen). Substring matching errs towards false alarms on purpose.
 
 ## 3. The agent (2 min)
 
